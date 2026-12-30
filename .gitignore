@@ -1,0 +1,15 @@
+# Firebase local files
+.firebase/
+firebase-debug.log
+*.log
+
+# Editor and OS files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Never commit passwords or private keys
+*.pem
+serviceAccount*.json
+.env
