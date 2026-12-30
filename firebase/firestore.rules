@@ -1,0 +1,52 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Helper: is the signed-in user the owner (listed in admins collection)?
+    function isOwner() {
+      return request.auth != null
+        && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+
+    // Menu items: everyone can read; only the owner can change them
+    match /foodItems/{itemId} {
+      allow read: if true;
+      allow create, update, delete: if isOwner();
+    }
+
+    // Settings: everyone can read (needed for delivery fees, UPI, WhatsApp); only owner writes
+    match /settings/{docId} {
+      allow read: if true;
+      allow write: if isOwner();
+    }
+
+    // Orders
+    match /orders/{orderId} {
+      // Customers place orders without logging in, but the data must be valid
+      allow create: if request.resource.data.keys().hasAll([
+          'customerName', 'phone', 'address', 'pincode', 'items',
+          'subtotal', 'deliveryFee', 'total', 'paymentMethod', 'status', 'createdAt'
+        ])
+        && request.resource.data.status == 'Pending'
+        && request.resource.data.paymentMethod in ['COD', 'UPI']
+        && request.resource.data.total > 0
+        && request.resource.data.items is list
+        && request.resource.data.items.size() > 0
+        && request.resource.data.customerName is string
+        && request.resource.data.customerName.size() between 2 and 80
+        && request.resource.data.phone is string
+        && request.resource.data.phone.size() == 10;
+
+      // Only the owner can see, update, or delete orders
+      allow read, update, delete: if isOwner();
+    }
+
+    // Admins list: a user can check whether they are an admin, nobody can edit it from the app
+    match /admins/{uid} {
+      allow read: if request.auth != null && request.auth.uid == uid;
+      allow write: if false;
+    }
+
+    // Everything else is closed by default
+  }
+}
