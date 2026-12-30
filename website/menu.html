@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>FreshBite – Order food online</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Tamil:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root { --orange:#F26B1D; --green:#14532D; --green-soft:#F0FDF4; --text:#1F2937; --muted:#6B7280; --line:#E7E5E0; --bg:#FAFAF9; }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin:0; font-family: "Noto Sans Tamil", system-ui, sans-serif; background:var(--bg); color:var(--text); padding-bottom:150px; }
+  button { font-family: inherit; cursor: pointer; }
+
+  header { background:#fff; border-bottom:1px solid var(--line); position:sticky; top:0; z-index:20; }
+  .top { display:flex; justify-content:space-between; align-items:center; padding:12px 16px; }
+  .logo { font-size:22px; font-weight:800; color:var(--green); }
+  .logo span { color:var(--orange); }
+  .lang { display:flex; border:1px solid #D6D3CE; border-radius:999px; overflow:hidden; }
+  .lang button { background:#fff; border:0; padding:7px 12px; font-size:14px; font-weight:700; color:var(--muted); }
+  .lang button.on { background:var(--green); color:#fff; }
+
+  .hero { background:var(--green); color:#fff; padding:26px 16px; text-align:center; }
+  .hero h1 { margin:0 0 6px; font-size:24px; }
+  .hero p { margin:0 0 16px; color:#D1E7D6; font-size:15px; }
+  .hero .cta { background:var(--orange); color:#fff; border:0; padding:12px 22px; border-radius:10px; font-weight:700; font-size:16px; }
+
+  .cats { display:flex; gap:8px; overflow-x:auto; padding:12px 16px; background:#fff; border-bottom:1px solid var(--line); position:sticky; top:58px; z-index:10; }
+  .cat { white-space:nowrap; padding:8px 14px; border-radius:999px; border:1px solid #D6D3CE; background:#fff; font-weight:700; font-size:14px; color:var(--text); }
+  .cat.on { background:var(--orange); border-color:var(--orange); color:#fff; }
+
+  main { padding:14px 16px; max-width:1000px; margin:0 auto; }
+  .grid { display:grid; gap:12px; grid-template-columns:1fr; }
+  @media (min-width:640px) { .grid { grid-template-columns:1fr 1fr; } }
+  .empty { text-align:center; color:var(--muted); padding:30px 10px; }
+  .card { display:flex; gap:12px; background:#fff; border:1px solid var(--line); border-radius:14px; padding:10px; }
+  .card.off { opacity:.6; }
+  .pic { width:96px; height:96px; flex:0 0 96px; border-radius:12px; background:#FFF1E8; overflow:hidden; display:flex; align-items:center; justify-content:center; color:#9A3412; font-size:12px; text-align:center; }
+  .pic img { width:100%; height:100%; object-fit:cover; }
+  .body { flex:1; min-width:0; display:flex; flex-direction:column; }
+  .nm { font-weight:700; font-size:16px; }
+  .ds { color:var(--muted); font-size:13px; margin:3px 0 6px; line-height:1.35; }
+  .pr { font-weight:800; color:var(--green); font-size:16px; margin-top:auto; }
+  .add { margin-top:6px; align-self:flex-start; background:var(--orange); color:#fff; border:0; border-radius:8px; padding:8px 14px; font-weight:700; font-size:14px; }
+  .unav { margin-top:6px; font-size:13px; color:#4B5563; font-weight:700; }
+  .stepper { margin-top:6px; display:inline-flex; align-items:center; border:1px solid var(--orange); border-radius:8px; overflow:hidden; align-self:flex-start; }
+  .stepper button { background:#fff; color:var(--orange); border:0; width:36px; height:34px; font-size:18px; font-weight:800; }
+  .stepper span { min-width:32px; text-align:center; font-weight:800; }
+
+  .bar { position:fixed; left:12px; right:12px; bottom:70px; width:calc(100% - 24px); background:var(--green); color:#fff; border:0; border-radius:14px; padding:14px 16px; display:flex; justify-content:space-between; align-items:center; font-size:15px; box-shadow:0 8px 20px rgba(0,0,0,.2); z-index:30; }
+  .bar strong { background:var(--orange); padding:8px 14px; border-radius:8px; }
+
+  .shade { position:fixed; inset:0; background:rgba(0,0,0,.4); z-index:40; }
+  .sheet { position:fixed; left:0; right:0; bottom:0; max-height:85vh; overflow-y:auto; background:#fff; border-radius:18px 18px 0 0; padding:18px 16px 24px; z-index:50; }
+  .sheet-head { display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; }
+  .sheet-head h2 { margin:0; font-size:19px; }
+  .close { background:none; border:0; font-size:15px; color:var(--muted); font-weight:700; }
+  .line { display:flex; justify-content:space-between; align-items:center; gap:10px; padding:10px 0; border-bottom:1px solid var(--line); }
+  .line .info { flex:1; min-width:0; }
+  .line .price { color:var(--muted); font-size:13px; margin-top:2px; }
+  .sum { display:flex; justify-content:space-between; font-size:18px; font-weight:800; margin:14px 0 8px; }
+  .note { background:#FFF7ED; border:1px solid #FED7AA; border-radius:10px; padding:10px 12px; font-size:14px; line-height:1.45; }
+  .min { color:#4B5563; font-size:14px; margin:10px 0 0; }
+  .warn { color:#B91C1C; font-weight:700; font-size:14px; margin:10px 0 0; }
+  .checkout { width:100%; margin-top:14px; background:var(--orange); color:#fff; border:0; padding:15px; border-radius:12px; font-size:17px; font-weight:800; }
+  .checkout:disabled { background:#D6D3CE; color:#6B7280; cursor:not-allowed; }
+.logo{display:flex;align-items:center;gap:8px;text-decoration:none;font-size:22px}.logo strong{color:#14532D;font-weight:800}.logo b{color:#F26B1D;font-weight:800}
+  :root{--font-hero:"Playfair Display","Noto Serif Tamil",serif;--font-heading:"Poppins","Noto Sans Tamil",system-ui,sans-serif;--font-body:"Inter","Noto Sans Tamil",system-ui,sans-serif}
+  body,button,input,select,textarea{font-family:var(--font-body)!important}
+  h1,.logo strong{font-family:var(--font-hero)!important}
+  h2,h3,.nm{font-family:var(--font-heading)!important}
+  h1{font-size:clamp(26px,5.6vw,44px)}
+  h2{font-size:clamp(20px,3.2vw,28px)}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="top">
+    <a class="logo" href="index.html"><svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true"><path d="M4 20h32a16 16 0 0 1-32 0z" fill="#F26B1D"/><path d="M11 20c0-5.5 3.5-9 9-10 0 5.5-3.5 9-9 10z" fill="#14532D"/><path d="M22 20c.8-4.2 3.6-6.6 8.5-6.6-.8 4.2-3.6 6.6-8.5 6.6z" fill="#14532D"/><rect x="2" y="20" width="36" height="3" rx="1.5" fill="#14532D"/></svg><strong>Fresh<b>Bite</b></strong></a>
+    <div class="lang">
+      <button id="langEn" class="on">English</button>
+      <button id="langTa">தமிழ்</button>
+    </div>
+  </div>
+</header>
+
+<section class="hero">
+  <h1 id="heroTitle"></h1>
+  <p id="tagline"></p>
+  <button class="cta" id="orderNow"></button>
+</section>
+
+<nav class="cats" id="cats"></nav>
+
+<main>
+  <div class="grid" id="grid"></div>
+</main>
+
+<button class="bar" id="bar" hidden>
+  <span id="barText"></span>
+  <strong id="barBtn"></strong>
+</button>
+
+<div class="shade" id="shade" hidden></div>
+<div class="sheet" id="sheet" hidden></div>
+
+<footer style="text-align:center;padding:24px 16px 10px"><a href="contact.html" style="color:#14532D;font-weight:700;text-decoration:none">Contact us · தொடர்பு</a></footer>
+<script type="module">
+  import { db } from "./src/firebase-config.js";
+  import { collection, query, orderBy, onSnapshot, doc, getDoc } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+  import { applyFonts } from "./src/theme.js";
+
+  const MIN_ORDER = 100;
+  const CATS = ["All", "Breakfast", "Lunch", "Dinner", "Beverages"];
+  const CATS_TA = { Breakfast: "காலை உணவு", Lunch: "மதிய உணவு", Dinner: "இரவு உணவு", Beverages: "பானங்கள்" };
+
+  const T = {
+    en: {
+      heroTitle: "Hungry? Order fresh food now.",
+      tagline: "Fresh South Indian food, delivered to your door.",
+      orderNow: "Order now", all: "All", add: "Add to cart", unavailable: "Currently unavailable",
+      viewCart: "View cart", items: "items", cartTitle: "Your cart", empty: "Your cart is empty.",
+      subtotal: "Subtotal", deliveryNote: "Delivery: ₹20 within 2 km, ₹40 for 2–5 km. We do not deliver beyond 5 km. The exact delivery charge is shown before you confirm your order.",
+      minOrder: "Minimum order: ₹100.", addMore: (n) => `Add ₹${n} more to place your order.`,
+      checkout: "Checkout", close: "Close", loading: "Loading menu...",
+      loadError: "Could not load the menu. Please check your internet connection and refresh the page.",
+      none: "No dishes in this category yet.", checkoutSoon: "Ordering will open in the next update."
+    },
+    ta: {
+      heroTitle: "பசிக்கிறதா? புதிய உணவை இப்போதே ஆர்டர் செய்யுங்கள்.",
+      tagline: "புதிய தென்னிந்திய உணவு, உங்கள் வீட்டு வாசலுக்கு.",
+      orderNow: "இப்போதே ஆர்டர் செய்யுங்கள்", all: "அனைத்தும்", add: "கார்ட்டில் சேர்", unavailable: "தற்போது கிடைக்கவில்லை",
+      viewCart: "கார்ட்டை பார்", items: "பொருட்கள்", cartTitle: "உங்கள் கார்ட்", empty: "உங்கள் கார்ட் காலியாக உள்ளது.",
+      subtotal: "மொத்தம்", deliveryNote: "டெலிவரி: 2 கி.மீ. வரை ₹20, 2–5 கி.மீ. வரை ₹40. 5 கி.மீ. தாண்டி டெலிவரி இல்லை. ஆர்டர் உறுதிக்கு முன் சரியான டெலிவரி கட்டணம் காட்டப்படும்.",
+      minOrder: "குறைந்தபட்ச ஆர்டர்: ₹100.", addMore: (n) => `ஆர்டர் செய்ய ₹${n} மேலும் சேர்க்கவும்.`,
+      checkout: "ஆர்டர் செய்ய", close: "மூடு", loading: "மெனு ஏற்றப்படுகிறது...",
+      loadError: "மெனுவை ஏற்ற முடியவில்லை. இணைய இணைப்பை சரிபார்த்து பக்கத்தை மீண்டும் திறக்கவும்.",
+      none: "இந்த வகையில் இன்னும் உணவுகள் இல்லை.", checkoutSoon: "ஆர்டர் வசதி அடுத்த புதுப்பிப்பில் கிடைக்கும்."
+    }
+  };
+
+  let lang = localStorage.getItem("freshbite-lang") || "en";
+  let activeCat = "All";
+  let items = [];
+  let loaded = false;
+  let loadFailed = false;
+  let cart = JSON.parse(localStorage.getItem("freshbite-cart") || "{}");
+
+  const $ = (id) => document.getElementById(id);
+  const t = (key, ...args) => {
+    const v = T[lang][key];
+    return typeof v === "function" ? v(...args) : v;
+  };
+  function esc(s) {
+    return String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  }
+  function itemName(i) { return lang === "ta" && i.nameTa ? i.nameTa : i.nameEn; }
+  function itemDesc(i) { return lang === "ta" ? (i.descriptionTa || i.descriptionEn || "") : (i.descriptionEn || ""); }
+  function catLabel(c) { return c === "All" ? t("all") : (lang === "ta" ? CATS_TA[c] : c); }
+
+  function saveCart() { localStorage.setItem("freshbite-cart", JSON.stringify(cart)); }
+
+  // Only available dishes that still exist can be in the cart
+  function cartLines() {
+    return Object.entries(cart)
+      .map(([id, qty]) => {
+        const item = items.find((x) => x.id === id);
+        return item && item.available !== false && qty > 0 ? { item, qty } : null;
+      })
+      .filter(Boolean);
+  }
+  function cartTotals() {
+    const lines = cartLines();
+    const count = lines.reduce((s, l) => s + l.qty, 0);
+    const sub = lines.reduce((s, l) => s + l.qty * Number(l.item.price), 0);
+    return { lines, count, sub };
+  }
+
+  function changeQty(id, delta) {
+    cart[id] = (cart[id] || 0) + delta;
+    if (cart[id] <= 0) delete cart[id];
+    saveCart();
+    renderAll();
+  }
+
+  function applyStatic() {
+    document.documentElement.lang = lang === "ta" ? "ta" : "en";
+    $("heroTitle").textContent = t("heroTitle");
+    $("tagline").textContent = t("tagline");
+    $("orderNow").textContent = t("orderNow");
+    $("langEn").classList.toggle("on", lang === "en");
+    $("langTa").classList.toggle("on", lang === "ta");
+  }
+
+  function renderCats() {
+    $("cats").innerHTML = CATS.map((c) =>
+      `<button class="cat ${c === activeCat ? "on" : ""}" data-cat="${esc(c)}">${esc(catLabel(c))}</button>`
+    ).join("");
+  }
+
+  function card(i) {
+    const qty = cart[i.id] || 0;
+    let control;
+    if (i.available === false) {
+      control = `<div class="unav">${t("unavailable")}</div>`;
+    } else if (qty > 0) {
+      control = `<div class="stepper"><button data-act="dec" data-id="${esc(i.id)}">−</button><span>${qty}</span><button data-act="inc" data-id="${esc(i.id)}">+</button></div>`;
+    } else {
+      control = `<button class="add" data-act="inc" data-id="${esc(i.id)}">${t("add")}</button>`;
+    }
+    return `
+      <article class="card ${i.available === false ? "off" : ""}">
+        <div class="pic">${i.photoUrl ? `<img src="${esc(i.photoUrl)}" alt="">` : "Photo coming soon"}</div>
+        <div class="body">
+          <div class="nm">${esc(itemName(i))}</div>
+          <div class="ds">${esc(itemDesc(i))}</div>
+          <div class="pr">₹${esc(i.price)}</div>
+          ${control}
+        </div>
+      </article>`;
+  }
+
+  function renderMenu() {
+    const grid = $("grid");
+    if (loadFailed) { grid.innerHTML = `<p class="empty">${t("loadError")}</p>`; return; }
+    if (!loaded) { grid.innerHTML = `<p class="empty">${t("loading")}</p>`; return; }
+    const list = items.filter((i) => activeCat === "All" || i.category === activeCat);
+    grid.innerHTML = list.length ? list.map(card).join("") : `<p class="empty">${t("none")}</p>`;
+  }
+
+  function renderBar() {
+    const { count, sub } = cartTotals();
+    $("bar").hidden = count === 0;
+    $("barText").textContent = `${count} ${t("items")} · ₹${sub}`;
+    $("barBtn").textContent = t("viewCart");
+  }
+
+  function renderSheet() {
+    const { lines, sub } = cartTotals();
+    const rows = lines.length === 0
+      ? `<p class="empty">${t("empty")}</p>`
+      : lines.map((l) => `
+          <div class="line">
+            <div class="info">
+              <div class="nm">${esc(itemName(l.item))}</div>
+              <div class="price">₹${esc(l.item.price)} × ${l.qty} = ₹${l.item.price * l.qty}</div>
+            </div>
+            <div class="stepper">
+              <button data-act="dec" data-id="${esc(l.item.id)}">−</button>
+              <span>${l.qty}</span>
+              <button data-act="inc" data-id="${esc(l.item.id)}">+</button>
+            </div>
+          </div>`).join("");
+
+    const remaining = MIN_ORDER - sub;
+    const canCheckout = lines.length > 0 && remaining <= 0;
+    $("sheet").innerHTML = `
+      <div class="sheet-head">
+        <h2>${t("cartTitle")}</h2>
+        <button class="close" data-act="close">${t("close")}</button>
+      </div>
+      ${rows}
+      ${lines.length ? `
+        <div class="sum"><span>${t("subtotal")}</span><span>₹${sub}</span></div>
+        <div class="note">${t("deliveryNote")}</div>
+        <p class="min">${t("minOrder")}</p>
+        ${remaining > 0 ? `<p class="warn">${t("addMore", remaining)}</p>` : ""}
+        <button class="checkout" id="checkoutBtn" ${canCheckout ? "" : "disabled"}>${t("checkout")}</button>
+      ` : ""}`;
+  }
+
+  function renderAll() {
+    applyStatic();
+    renderCats();
+    renderMenu();
+    renderBar();
+    if (!$("sheet").hidden) renderSheet();
+  }
+
+  function openSheet() { renderSheet(); $("sheet").hidden = false; $("shade").hidden = false; }
+  function closeSheet() { $("sheet").hidden = true; $("shade").hidden = true; }
+
+  // Events
+  document.addEventListener("click", (e) => {
+    const cat = e.target.closest("[data-cat]");
+    if (cat) { activeCat = cat.dataset.cat; renderCats(); renderMenu(); return; }
+
+    const act = e.target.closest("[data-act]");
+    if (act) {
+      const id = act.dataset.id;
+      if (act.dataset.act === "inc") changeQty(id, 1);
+      if (act.dataset.act === "dec") changeQty(id, -1);
+      if (act.dataset.act === "close") closeSheet();
+      if (act.dataset.act === "inc" || act.dataset.act === "dec") {
+        if ($("sheet").hidden === false) renderSheet();
+      }
+      return;
+    }
+    if (e.target.closest("#bar")) openSheet();
+    if (e.target.closest("#shade")) closeSheet();
+    if (e.target.closest("#checkoutBtn")) window.location.href = "checkout.html";
+  });
+
+  $("langEn").onclick = () => { lang = "en"; localStorage.setItem("freshbite-lang", lang); renderAll(); };
+  $("langTa").onclick = () => { lang = "ta"; localStorage.setItem("freshbite-lang", lang); renderAll(); };
+  $("orderNow").onclick = () => $("cats").scrollIntoView({ behavior: "smooth" });
+
+  // Live menu from Firestore. Dishes are sorted by the owner's display order.
+  onSnapshot(
+    query(collection(db, "foodItems"), orderBy("displayOrder")),
+    (snap) => {
+      items = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+      // Remove cart entries for dishes that were deleted or made unavailable
+      let changed = false;
+      for (const id of Object.keys(cart)) {
+        const item = items.find((x) => x.id === id);
+        if (!item || item.available === false) { delete cart[id]; changed = true; }
+      }
+      if (changed) saveCart();
+      loaded = true;
+      renderAll();
+    },
+    () => { loadFailed = true; renderAll(); }
+  );
+
+  getDoc(doc(db, "settings", "main")).then((x) => applyFonts(x.exists() ? x.data().fonts : null)).catch(() => applyFonts(null));
+  renderAll();
+</script>
+</body>
+</html>

@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>FreshBite – Fresh South Indian food in Erode</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<style>
+  :root { --font-hero:"Playfair Display","Noto Serif Tamil",serif;
+          --font-heading:"Poppins","Noto Sans Tamil",system-ui,sans-serif;
+          --font-body:"Inter","Noto Sans Tamil",system-ui,sans-serif;
+          --orange:#F26B1D; --green:#14532D; --green-2:#0F3D22; --green-3:#1F7A43;
+          --text:#1F2937; --muted:#6B7280; --line:#E7E5E0; --bg:#FAFAF9; }
+  * { box-sizing:border-box; }
+  [hidden] { display:none !important; }
+  body { margin:0; font-family:var(--font-body); background:var(--bg); color:var(--text); -webkit-font-smoothing:antialiased; }
+  button, a { font-family:inherit; }
+  h1, h2, h3 { margin:0; }
+  h1 { font-family:var(--font-hero); font-size:clamp(30px,5.8vw,52px); line-height:1.12; font-weight:700; letter-spacing:-.01em; }
+  h2 { font-family:var(--font-heading); font-size:clamp(22px,3.4vw,30px); font-weight:700; color:var(--green); line-height:1.2; }
+  h3 { font-family:var(--font-heading); }
+  p { line-height:1.6; }
+
+  header { background:#fff; border-bottom:1px solid var(--line); position:sticky; top:0; z-index:10; }
+  .top { display:flex; justify-content:space-between; align-items:center; gap:10px; padding:12px 16px; max-width:1080px; margin:0 auto; flex-wrap:wrap; }
+  .logo { display:flex; align-items:center; gap:8px; text-decoration:none; font-family:var(--font-hero); font-size:clamp(20px,3vw,24px); }
+  .logo strong { color:var(--green); font-weight:700; }
+  .logo b { color:var(--orange); font-weight:700; }
+  .nav { display:flex; gap:clamp(10px,2.4vw,18px); align-items:center; flex-wrap:wrap; }
+  .nav a { color:var(--text); text-decoration:none; font-weight:600; font-size:14px; }
+  .lang { display:flex; border:1px solid #D6D3CE; border-radius:999px; overflow:hidden; }
+  .lang button { background:#fff; border:0; padding:6px 11px; font-size:13px; font-weight:700; color:var(--muted); cursor:pointer; }
+  .lang button.on { background:var(--green); color:#fff; }
+
+  /* Scratch-to-reveal welcome banner */
+  .scratch-sec { max-width:1080px; margin:22px auto 0; padding:0 16px; }
+  .scratch { position:relative; height:clamp(150px,22vw,220px); border-radius:22px; overflow:hidden; background:#fff; border:1px solid var(--line); box-shadow:0 14px 34px rgba(15,23,42,.12); }
+  .reveal { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:12px; padding:16px; text-align:center; background:linear-gradient(135deg,#FFF7ED,#ECFDF5); }
+  .long-logo { display:flex; align-items:center; gap:clamp(8px,1.6vw,14px); }
+  .long-logo svg { width:clamp(50px,7vw,84px); height:auto; flex-shrink:0; }
+  .long-logo strong { font-family:var(--font-hero); font-weight:700; font-size:clamp(34px,6.4vw,64px); color:var(--green); line-height:1; }
+  .long-logo b { color:var(--orange); font-weight:700; }
+  .welcome { font-family:var(--font-heading); font-weight:600; font-size:clamp(15px,2.4vw,21px); color:var(--green); opacity:0; transform:translateY(8px); transition:opacity .6s ease, transform .6s ease; }
+  .welcome.show { opacity:1; transform:none; }
+  #cover { position:absolute; inset:0; width:100%; height:100%; touch-action:none; cursor:pointer; transition:opacity .6s ease; }
+
+  .hero { background:radial-gradient(circle at 90% 10%, rgba(242,107,29,.35), transparent 40%), linear-gradient(135deg, var(--green-2), var(--green) 60%, var(--green-3)); color:#fff; padding:40px 18px 56px; margin-top:22px; }
+  .hero-in { max-width:1080px; margin:0 auto; display:grid; gap:clamp(22px,4vw,40px); align-items:center; grid-template-columns:1fr; }
+  @media (min-width:800px) { .hero-in { grid-template-columns:1.1fr 1fr; } }
+  .hero h1 { color:#fff; margin-bottom:14px; }
+  .hero p { margin:0 0 22px; color:#D1FAE5; font-size:clamp(15px,1.8vw,18px); }
+  .btns { display:flex; gap:10px; flex-wrap:wrap; }
+  .btn { display:inline-block; text-decoration:none; padding:14px 22px; border-radius:12px; font-weight:700; font-size:16px; border:0; cursor:pointer; font-family:var(--font-heading); }
+  .btn.o { background:var(--orange); color:#fff; }
+  .btn.g { background:#fff; color:var(--green); }
+  .photo { border-radius:22px; overflow:hidden; aspect-ratio:4/3; background:linear-gradient(135deg,#FFEDD5,#FDBA74); box-shadow:0 20px 40px rgba(0,0,0,.25); display:flex; align-items:center; justify-content:center; }
+  .photo img { width:100%; height:100%; object-fit:cover; }
+
+  .sec { max-width:1080px; margin:0 auto; padding:clamp(28px,5vw,44px) 16px; }
+  .sec .sub { color:var(--muted); margin:6px 0 18px; font-size:clamp(14px,1.6vw,16px); }
+  .dishes { display:grid; grid-template-columns:repeat(2,1fr); gap:clamp(10px,1.6vw,16px); }
+  @media (min-width:800px) { .dishes { grid-template-columns:repeat(3,1fr); } }
+  .dish { background:#fff; border:1px solid var(--line); border-radius:16px; overflow:hidden; display:flex; flex-direction:column; }
+  .dish .pic { aspect-ratio:4/3; background:#FFF1E8; display:flex; align-items:center; justify-content:center; }
+  .dish .pic img { width:100%; height:100%; object-fit:cover; }
+  .dish .bd { padding:clamp(10px,1.6vw,14px); display:flex; flex-direction:column; gap:6px; flex:1; }
+  .dish .nm { font-family:var(--font-heading); font-weight:600; font-size:clamp(14px,1.8vw,16px); }
+  .dish .pr { color:var(--green); font-weight:700; }
+  .dish .add { margin-top:auto; background:var(--orange); color:#fff; border:0; border-radius:9px; padding:10px; font-weight:600; cursor:pointer; font-family:var(--font-body); }
+  .dish .add.done { background:var(--green); }
+  .empty { color:var(--muted); }
+  .band { background:#fff; border-top:1px solid var(--line); border-bottom:1px solid var(--line); }
+  .band p { margin:0; font-size:clamp(15px,1.8vw,17px); max-width:720px; }
+  .cta { background:var(--green); color:#fff; text-align:center; padding:clamp(34px,5vw,48px) 16px; }
+  .cta h2 { color:#fff; margin-bottom:16px; }
+  .foot { text-align:center; color:var(--muted); font-size:14px; padding:24px 16px 40px; }
+  .foot a { color:var(--green); font-weight:700; text-decoration:none; margin:0 8px; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="top">
+    <a class="logo" href="index.html">
+      <svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true">
+        <path d="M4 20h32a16 16 0 0 1-32 0z" fill="#F26B1D"/>
+        <path d="M11 20c0-5.5 3.5-9 9-10 0 5.5-3.5 9-9 10z" fill="#14532D"/>
+        <path d="M22 20c.8-4.2 3.6-6.6 8.5-6.6-.8 4.2-3.6 6.6-8.5 6.6z" fill="#14532D"/>
+        <rect x="2" y="20" width="36" height="3" rx="1.5" fill="#14532D"/>
+      </svg>
+      <strong>Fresh<b>Bite</b></strong>
+    </a>
+    <nav class="nav">
+      <a href="menu.html" id="navMenu"></a>
+      <a href="about.html" id="navAbout"></a>
+      <a href="contact.html" id="navContact"></a>
+    </nav>
+    <div class="lang">
+      <button id="langEn" class="on">English</button>
+      <button id="langTa">தமிழ்</button>
+    </div>
+  </div>
+</header>
+
+<section class="scratch-sec">
+  <div class="scratch" id="scratch">
+    <div class="reveal">
+      <div class="long-logo">
+        <svg viewBox="0 0 40 40" aria-hidden="true">
+          <path d="M4 20h32a16 16 0 0 1-32 0z" fill="#F26B1D"/>
+          <path d="M11 20c0-5.5 3.5-9 9-10 0 5.5-3.5 9-9 10z" fill="#14532D"/>
+          <path d="M22 20c.8-4.2 3.6-6.6 8.5-6.6-.8 4.2-3.6 6.6-8.5 6.6z" fill="#14532D"/>
+          <rect x="2" y="20" width="36" height="3" rx="1.5" fill="#14532D"/>
+        </svg>
+        <strong>Fresh<b>Bite</b></strong>
+      </div>
+      <div class="welcome" id="welcome"></div>
+    </div>
+    <canvas id="cover" aria-label="Scratch to reveal"></canvas>
+  </div>
+</section>
+
+<section class="hero">
+  <div class="hero-in">
+    <div>
+      <h1 id="heroTitle"></h1>
+      <p id="heroText"></p>
+      <div class="btns">
+        <a class="btn o" href="menu.html" id="btnOrder"></a>
+        <a class="btn g" href="about.html" id="btnAbout"></a>
+      </div>
+    </div>
+    <div class="photo" id="photo">
+      <svg width="140" height="140" viewBox="0 0 40 40" aria-hidden="true">
+        <path d="M4 20h32a16 16 0 0 1-32 0z" fill="#F26B1D"/>
+        <path d="M11 20c0-5.5 3.5-9 9-10 0 5.5-3.5 9-9 10z" fill="#14532D"/>
+        <path d="M22 20c.8-4.2 3.6-6.6 8.5-6.6-.8 4.2-3.6 6.6-8.5 6.6z" fill="#14532D"/>
+        <rect x="2" y="20" width="36" height="3" rx="1.5" fill="#14532D"/>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<section class="sec">
+  <h2 id="popTitle"></h2>
+  <p class="sub" id="popSub"></p>
+  <div class="dishes" id="dishes"></div>
+</section>
+
+<section class="band">
+  <div class="sec">
+    <h2 id="introTitle"></h2>
+    <p id="introText"></p>
+  </div>
+</section>
+
+<section class="cta">
+  <h2 id="ctaTitle"></h2>
+  <a class="btn o" href="menu.html" id="ctaBtn"></a>
+</section>
+
+<footer class="foot">
+  <a href="menu.html" id="footMenu"></a> · <a href="about.html" id="footAbout"></a> · <a href="contact.html" id="footContact"></a>
+</footer>
+
+<script type="module">
+  import { db } from "./src/firebase-config.js";
+  import { collection, query, orderBy, onSnapshot, doc, getDoc } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+  import { applyFonts } from "./src/theme.js";
+
+  const T = {
+    en: {
+      navMenu: "Menu", navAbout: "About us", navContact: "Contact",
+      heroTitle: "Hungry? Fresh South Indian food, ready to order.",
+      heroText: "Breakfast, meals, biryani, fried rice, noodles and fresh juices, made with care in Erode, Tamil Nadu.",
+      btnOrder: "Order now", btnAbout: "About us",
+      popTitle: "Popular dishes", popSub: "Our customers' favourites.",
+      add: "Add to cart", added: "Added ✓", noDishes: "Our menu will appear here soon.",
+      introTitle: "Our kitchen",
+      introText: "Every dish at FreshBite is prepared fresh when you order. We keep our flavours honest and our prices clear, so you know exactly what you pay before you confirm your order.",
+      ctaTitle: "Hungry already? Order in a few taps.", ctaBtn: "Order now",
+      footMenu: "Menu", footAbout: "About us", footContact: "Contact",
+      scratchHint: "Scratch here to reveal", welcome: "Welcome to FreshBite"
+    },
+    ta: {
+      navMenu: "மெனு", navAbout: "எங்களைப் பற்றி", navContact: "தொடர்பு",
+      heroTitle: "பசிக்கிறதா? புதிய தென்னிந்திய உணவை ஆர்டர் செய்யுங்கள்.",
+      heroText: "காலை உணவு, சாப்பாடு, பிரியாணி, ஃபிரைட் ரைஸ், நூடுல்ஸ் மற்றும் புதிய ஜூஸ்கள் — ஈரோட்டில் அக்கறையுடன் தயாரிக்கப்படுகின்றன.",
+      btnOrder: "இப்போதே ஆர்டர் செய்", btnAbout: "எங்களைப் பற்றி",
+      popTitle: "பிரபலமான உணவுகள்", popSub: "வாடிக்கையாளர்களுக்கு பிடித்தவை.",
+      add: "கார்ட்டில் சேர்", added: "சேர்க்கப்பட்டது ✓", noDishes: "எங்கள் மெனு விரைவில் இங்கே வரும்.",
+      introTitle: "எங்கள் சமையலறை",
+      introText: "FreshBite-இல் ஒவ்வொரு உணவும் நீங்கள் ஆர்டர் செய்யும்போது புதிதாக தயாரிக்கப்படுகிறது. விலைகள் தெளிவாக இருக்கும், உறுதிப்படுத்தும் முன் நீங்கள் செலுத்த வேண்டிய தொகை உங்களுக்கு தெரியும்.",
+      ctaTitle: "ஏற்கனவே பசிக்கிறதா? சில தட்டல்களில் ஆர்டர் செய்யுங்கள்.", ctaBtn: "இப்போதே ஆர்டர் செய்",
+      footMenu: "மெனு", footAbout: "எங்களைப் பற்றி", footContact: "தொடர்பு",
+      scratchHint: "இங்கே சுரண்டுங்கள்", welcome: "FreshBite-க்கு வரவேற்கிறோம்"
+    }
+  };
+
+  let lang = localStorage.getItem("freshbite-lang") || "en";
+  let items = [];
+  let heroPhoto = "";
+  const $ = (id) => document.getElementById(id);
+  const t = (k) => T[lang][k];
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const itemName = (i) => (lang === "ta" && i.nameTa ? i.nameTa : i.nameEn);
+
+  // ---------- Scratch-to-reveal banner ----------
+  const cover = $("cover");
+  const ctx = cover.getContext("2d");
+  let scratchDone = false;
+  let drawing = false;
+  let lastPt = null;
+
+  function paintCover() {
+    const box = $("scratch");
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = box.clientWidth;
+    const h = box.clientHeight;
+    cover.width = w * dpr;
+    cover.height = h * dpr;
+    cover.style.width = w + "px";
+    cover.style.height = h + "px";
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.globalCompositeOperation = "source-over";
+
+    const g = ctx.createLinearGradient(0, 0, w, h);
+    g.addColorStop(0, "#D1D5DB");
+    g.addColorStop(0.5, "#F3F4F6");
+    g.addColorStop(1, "#9CA3AF");
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, w, h);
+
+    ctx.fillStyle = "rgba(255,255,255,.35)";
+    for (let x = 10; x < w; x += 20) for (let y = 10; y < h; y += 20) ctx.fillRect(x, y, 2, 2);
+
+    const size = Math.max(14, Math.min(24, w / 20));
+    ctx.fillStyle = "#14532D";
+    ctx.font = `700 ${size}px ${getComputedStyle(document.body).fontFamily}`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText("✦ " + t("scratchHint") + " ✦", w / 2, h / 2);
+  }
+
+  function pointAt(e) {
+    const r = cover.getBoundingClientRect();
+    return { x: e.clientX - r.left, y: e.clientY - r.top };
+  }
+
+  function scratchLine(a, b) {
+    ctx.globalCompositeOperation = "destination-out";
+    ctx.lineWidth = Math.max(34, cover.clientWidth / 14);
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    ctx.beginPath();
+    ctx.moveTo(a.x, a.y);
+    ctx.lineTo(b.x, b.y);
+    ctx.stroke();
+  }
+
+  // Checks how much of the cover is gone. Runs when the finger lifts.
+  function checkReveal() {
+    if (scratchDone) return;
+    const data = ctx.getImageData(0, 0, cover.width, cover.height).data;
+    let cleared = 0;
+    let total = 0;
+    for (let i = 3; i < data.length; i += 16) {
+      total++;
+      if (data[i] < 128) cleared++;
+    }
+    if (cleared / total > 0.5) finishReveal();
+  }
+
+  function finishReveal() {
+    scratchDone = true;
+    cover.style.opacity = "0";
+    setTimeout(() => cover.remove(), 650);
+    $("welcome").classList.add("show");
+  }
+
+  cover.addEventListener("pointerdown", (e) => {
+    if (scratchDone) return;
+    drawing = true;
+    cover.setPointerCapture(e.pointerId);
+    lastPt = pointAt(e);
+    scratchLine(lastPt, lastPt);
+  });
+  cover.addEventListener("pointermove", (e) => {
+    if (!drawing || scratchDone) return;
+    const p = pointAt(e);
+    scratchLine(lastPt, p);
+    lastPt = p;
+  });
+  const endStroke = () => { if (!drawing) return; drawing = false; checkReveal(); };
+  cover.addEventListener("pointerup", endStroke);
+  cover.addEventListener("pointercancel", endStroke);
+
+  let resizeTimer = null;
+  window.addEventListener("resize", () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => { if (!scratchDone) paintCover(); }, 150);
+  });
+
+  // ---------- Menu content ----------
+  function popularItems() {
+    const available = items.filter((i) => i.available !== false);
+    const marked = available.filter((i) => i.popular === true);
+    return (marked.length ? marked : available).slice(0, 6);
+  }
+
+  function addToCart(id, btn) {
+    const cart = JSON.parse(localStorage.getItem("freshbite-cart") || "{}");
+    cart[id] = (cart[id] || 0) + 1;
+    localStorage.setItem("freshbite-cart", JSON.stringify(cart));
+    btn.textContent = t("added");
+    btn.classList.add("done");
+    setTimeout(() => { btn.textContent = t("add"); btn.classList.remove("done"); }, 1200);
+  }
+
+  function render() {
+    document.documentElement.lang = lang === "ta" ? "ta" : "en";
+    $("navMenu").textContent = t("navMenu");
+    $("navAbout").textContent = t("navAbout");
+    $("navContact").textContent = t("navContact");
+    $("heroTitle").textContent = t("heroTitle");
+    $("heroText").textContent = t("heroText");
+    $("btnOrder").textContent = t("btnOrder");
+    $("btnAbout").textContent = t("btnAbout");
+    $("popTitle").textContent = t("popTitle");
+    $("popSub").textContent = t("popSub");
+    $("introTitle").textContent = t("introTitle");
+    $("introText").textContent = t("introText");
+    $("ctaTitle").textContent = t("ctaTitle");
+    $("ctaBtn").textContent = t("ctaBtn");
+    $("footMenu").textContent = t("footMenu");
+    $("footAbout").textContent = t("footAbout");
+    $("footContact").textContent = t("footContact");
+    $("welcome").textContent = t("welcome");
+    $("langEn").classList.toggle("on", lang === "en");
+    $("langTa").classList.toggle("on", lang === "ta");
+
+    if (heroPhoto) $("photo").innerHTML = `<img src="${esc(heroPhoto)}" alt="">`;
+
+    const list = popularItems();
+    $("dishes").innerHTML = list.length
+      ? list.map((i) => `
+          <div class="dish">
+            <div class="pic">${i.photoUrl ? `<img src="${esc(i.photoUrl)}" alt="">` : ""}</div>
+            <div class="bd">
+              <div class="nm">${esc(itemName(i))}</div>
+              <div class="pr">₹${esc(i.price)}</div>
+              <button class="add" data-add="${esc(i.id)}">${t("add")}</button>
+            </div>
+          </div>`).join("")
+      : `<p class="empty">${t("noDishes")}</p>`;
+
+    if (!scratchDone && cover.isConnected) paintCover();
+  }
+
+  $("langEn").onclick = () => { lang = "en"; localStorage.setItem("freshbite-lang", lang); render(); };
+  $("langTa").onclick = () => { lang = "ta"; localStorage.setItem("freshbite-lang", lang); render(); };
+  $("dishes").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-add]");
+    if (b) addToCart(b.dataset.add, b);
+  });
+
+  // Settings: home photo and fonts
+  getDoc(doc(db, "settings", "main"))
+    .then((s) => {
+      if (s.exists()) {
+        const d = s.data();
+        if (d.heroPhotoUrl) heroPhoto = d.heroPhotoUrl;
+        applyFonts(d.fonts);
+      } else {
+        applyFonts(null);
+      }
+      render();
+    })
+    .catch(() => { applyFonts(null); render(); });
+
+  onSnapshot(
+    query(collection(db, "foodItems"), orderBy("displayOrder")),
+    (snap) => { items = snap.docs.map((d) => ({ id: d.id, ...d.data() })); render(); },
+    () => render()
+  );
+
+  applyFonts(null);
+  render();
+  paintCover();
+</script>
+</body>
+</html>

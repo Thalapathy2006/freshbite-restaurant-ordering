@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>FreshBite – Checkout</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Tamil:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root { --orange:#F26B1D; --green:#14532D; --green-soft:#F0FDF4; --text:#1F2937; --muted:#6B7280; --line:#E7E5E0; --bg:#FAFAF9; }
+  * { box-sizing:border-box; }
+  [hidden] { display:none !important; }
+  body { margin:0; font-family:"Noto Sans Tamil", system-ui, sans-serif; background:var(--bg); color:var(--text); padding-bottom:40px; }
+  button { font-family:inherit; cursor:pointer; }
+  header { background:#fff; border-bottom:1px solid var(--line); position:sticky; top:0; z-index:20; }
+  .top { display:flex; justify-content:space-between; align-items:center; padding:12px 16px; gap:10px; }
+  .logo { font-size:22px; font-weight:800; color:var(--green); text-decoration:none; }
+  .logo span { color:var(--orange); }
+  .lang { display:flex; border:1px solid #D6D3CE; border-radius:999px; overflow:hidden; }
+  .lang button { background:#fff; border:0; padding:7px 12px; font-size:14px; font-weight:700; color:var(--muted); }
+  .lang button.on { background:var(--green); color:#fff; }
+  .back { display:block; padding:0 16px 12px; color:var(--green); font-weight:700; text-decoration:none; font-size:14px; }
+  main { max-width:640px; margin:0 auto; padding:14px 16px; }
+  .panel { background:#fff; border:1px solid var(--line); border-radius:14px; padding:16px; margin-bottom:14px; }
+  .panel h2 { font-size:17px; margin:0 0 12px; }
+  .empty { text-align:center; color:var(--muted); padding:16px 6px; margin:0; }
+  .line { display:flex; justify-content:space-between; align-items:center; gap:10px; padding:10px 0; border-bottom:1px solid var(--line); }
+  .line:last-child { border-bottom:0; }
+  .line .info { flex:1; min-width:0; }
+  .nm { font-weight:700; font-size:15px; }
+  .price { color:var(--muted); font-size:13px; margin-top:2px; }
+  .stepper { display:inline-flex; align-items:center; border:1px solid var(--orange); border-radius:8px; overflow:hidden; }
+  .stepper button { background:#fff; color:var(--orange); border:0; width:34px; height:32px; font-size:18px; font-weight:800; }
+  .stepper span { min-width:30px; text-align:center; font-weight:800; }
+  label.field { display:block; font-size:14px; font-weight:700; margin:12px 0 5px; }
+  input[type=text], input[type=tel], textarea { width:100%; font-size:16px; font-family:inherit; padding:11px; border:1px solid #D6D3CE; border-radius:8px; background:#fff; }
+  textarea { min-height:76px; resize:vertical; }
+  .opt { display:flex; align-items:center; gap:10px; border:1px solid #D6D3CE; border-radius:10px; padding:12px; margin-top:8px; font-size:15px; font-weight:600; cursor:pointer; }
+  .opt input { width:18px; height:18px; accent-color:var(--orange); }
+  .opt.sel { border-color:var(--orange); background:#FFF7ED; }
+  .help { color:var(--muted); font-size:13px; margin:8px 0 0; line-height:1.4; }
+  .upi { background:var(--green-soft); border:1px solid #BBF7D0; border-radius:10px; padding:12px; margin-top:10px; font-size:14px; line-height:1.5; }
+  .upi strong { color:var(--green); }
+  .totals { border-top:1px solid var(--line); margin-top:14px; padding-top:12px; }
+  .row { display:flex; justify-content:space-between; font-size:15px; padding:4px 0; }
+  .row.total { font-size:19px; font-weight:800; margin-top:6px; }
+  .warn { color:#B91C1C; font-weight:700; font-size:14px; margin:10px 0 0; }
+  .err { color:#B91C1C; font-size:14px; min-height:18px; margin:10px 0 0; }
+  .place { width:100%; margin-top:12px; background:var(--orange); color:#fff; border:0; padding:15px; border-radius:12px; font-size:17px; font-weight:800; }
+  .place:disabled { background:#D6D3CE; color:#6B7280; cursor:not-allowed; }
+  .done { text-align:center; }
+  .done h2 { color:var(--green); font-size:22px; margin:6px 0 8px; }
+  .done .id { font-size:20px; font-weight:800; letter-spacing:1px; margin:6px 0 12px; }
+  .wa { display:block; background:#25D366; color:#fff; text-decoration:none; padding:15px; border-radius:12px; font-weight:800; font-size:16px; margin-top:12px; }
+  .home { display:block; margin-top:14px; color:var(--green); font-weight:700; text-decoration:none; }
+.logo{display:flex;align-items:center;gap:8px;text-decoration:none;font-size:22px}.logo strong{color:#14532D;font-weight:800}.logo b{color:#F26B1D;font-weight:800}
+  :root{--font-hero:"Playfair Display","Noto Serif Tamil",serif;--font-heading:"Poppins","Noto Sans Tamil",system-ui,sans-serif;--font-body:"Inter","Noto Sans Tamil",system-ui,sans-serif}
+  body,button,input,select,textarea{font-family:var(--font-body)!important}
+  h1,.logo strong{font-family:var(--font-hero)!important}
+  h2,h3,.nm{font-family:var(--font-heading)!important}
+  h1{font-size:clamp(26px,5.6vw,44px)}
+  h2{font-size:clamp(20px,3.2vw,28px)}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="top">
+    <a class="logo" href="index.html"><svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true"><path d="M4 20h32a16 16 0 0 1-32 0z" fill="#F26B1D"/><path d="M11 20c0-5.5 3.5-9 9-10 0 5.5-3.5 9-9 10z" fill="#14532D"/><path d="M22 20c.8-4.2 3.6-6.6 8.5-6.6-.8 4.2-3.6 6.6-8.5 6.6z" fill="#14532D"/><rect x="2" y="20" width="36" height="3" rx="1.5" fill="#14532D"/></svg><strong>Fresh<b>Bite</b></strong></a>
+    <div class="lang">
+      <button id="langEn" class="on">English</button>
+      <button id="langTa">தமிழ்</button>
+    </div>
+  </div>
+  <a class="back" href="menu.html" data-i18n="backMenu"></a>
+</header>
+
+<main>
+  <!-- Order summary -->
+  <section class="panel" id="summary">
+    <h2 data-i18n="yourOrder"></h2>
+    <div id="lines"></div>
+  </section>
+
+  <!-- Order form -->
+  <section id="formSec">
+    <section class="panel">
+      <h2 data-i18n="details"></h2>
+      <label class="field" for="name" data-i18n="name"></label>
+      <input type="text" id="name" autocomplete="name" data-i18n-ph="namePh">
+      <label class="field" for="phone" data-i18n="phone"></label>
+      <input type="tel" id="phone" inputmode="numeric" maxlength="10" autocomplete="tel" data-i18n-ph="phonePh">
+      <label class="field" for="address" data-i18n="address"></label>
+      <textarea id="address" autocomplete="street-address" data-i18n-ph="addressPh"></textarea>
+      <label class="field" for="pincode" data-i18n="pincode"></label>
+      <input type="tel" id="pincode" inputmode="numeric" maxlength="6" data-i18n-ph="pincodePh">
+    </section>
+
+    <section class="panel">
+      <h2 data-i18n="area"></h2>
+      <label class="opt" id="optNear"><input type="radio" name="zone" value="near"> <span data-i18n="near"></span></label>
+      <label class="opt" id="optMid"><input type="radio" name="zone" value="mid"> <span data-i18n="mid"></span></label>
+      <p class="help" data-i18n="areaHelp"></p>
+    </section>
+
+    <section class="panel">
+      <h2 data-i18n="payment"></h2>
+      <label class="opt" id="optCod"><input type="radio" name="pay" value="COD"> <span data-i18n="cod"></span></label>
+      <label class="opt" id="optUpi"><input type="radio" name="pay" value="UPI"> <span data-i18n="upi"></span></label>
+      <div class="upi" id="upiBox" hidden></div>
+
+      <div class="totals">
+        <div class="row"><span data-i18n="subtotal"></span><span id="subtotal">₹0</span></div>
+        <div class="row"><span data-i18n="delivery"></span><span id="deliveryFee">—</span></div>
+        <div class="row total"><span data-i18n="total"></span><span id="total">₹0</span></div>
+      </div>
+
+      <p class="warn" id="warn" hidden></p>
+      <button class="place" id="placeBtn" disabled data-i18n="place"></button>
+      <p class="err" id="err"></p>
+    </section>
+  </section>
+
+  <!-- Shown when cart is empty -->
+  <section class="panel" id="emptySec" hidden>
+    <p class="empty" data-i18n="empty"></p>
+  </section>
+
+  <!-- Shown after the order is saved -->
+  <section class="panel done" id="done" hidden>
+    <h2 data-i18n="doneTitle"></h2>
+    <p data-i18n="doneText"></p>
+    <div class="id" id="orderId"></div>
+    <a class="wa" id="waBtn" target="_blank" rel="noopener" data-i18n="sendWa"></a>
+    <p class="help" id="doneNote"></p>
+    <a class="home" href="menu.html" data-i18n="backMenu"></a>
+  </section>
+</main>
+
+<script type="module">
+  import { db } from "./src/firebase-config.js";
+  import {
+    collection, addDoc, doc, getDoc, onSnapshot, query, orderBy, serverTimestamp
+  } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+  import { applyFonts } from "./src/theme.js";
+
+  applyFonts(null);
+
+  const MIN_ORDER = 100;
+  const FEES = { near: 20, mid: 40 };
+  const DEFAULTS = { whatsapp: "919876543210", upiId: "freshbite@upi" };
+  const settings = { ...DEFAULTS };
+
+  const T = {
+    en: {
+      backMenu: "← Back to menu", yourOrder: "Your order", details: "Delivery details",
+      name: "Full name", namePh: "Your name", phone: "Mobile number (10 digits)", phonePh: "9876543210",
+      address: "Full delivery address", addressPh: "House no, street, area, landmark",
+      pincode: "Pincode (6 digits)", pincodePh: "638001",
+      area: "Delivery area", near: "Within 2 km – ₹20", mid: "2 to 5 km – ₹40",
+      areaHelp: "We deliver within 5 km of our Erode restaurant. We do not deliver beyond 5 km.",
+      payment: "Payment", cod: "Cash on Delivery", upi: "UPI (Google Pay / PhonePe)",
+      upiBox: (amt, id) => `Pay <strong>₹${amt}</strong> to UPI ID <strong>${id}</strong> using Google Pay or PhonePe. Then tap <strong>Place order</strong>.`,
+      subtotal: "Subtotal", delivery: "Delivery", total: "Total", chooseArea: "Choose area",
+      place: "Place order", saving: "Placing order...",
+      minWarn: (n) => `Minimum order is ₹100. Add ₹${n} more to place your order.`,
+      errName: "Please enter your full name.", errPhone: "Please enter a valid 10-digit mobile number.",
+      errAddress: "Please enter your full delivery address.", errPin: "Please enter a 6-digit pincode.",
+      errArea: "Please choose your delivery area.", errPay: "Please choose a payment method.",
+      empty: "Your cart is empty. Go back to the menu to add dishes.",
+      doneTitle: "Order received!", doneText: "Please send your order on WhatsApp so the restaurant can confirm it.",
+      sendWa: "Send order on WhatsApp", doneCod: "Pay in cash when your order arrives.",
+      doneUpi: "Please keep your UPI payment screenshot ready.", loadErr: "Could not load the menu. Check your internet connection."
+    },
+    ta: {
+      backMenu: "← மெனுவுக்கு திரும்பு", yourOrder: "உங்கள் ஆர்டர்", details: "டெலிவரி விவரங்கள்",
+      name: "முழு பெயர்", namePh: "உங்கள் பெயர்", phone: "மொபைல் எண் (10 இலக்கம்)", phonePh: "9876543210",
+      address: "முழு டெலிவரி முகவரி", addressPh: "வீட்டு எண், தெரு, பகுதி, அடையாளம்",
+      pincode: "பின்கோடு (6 இலக்கம்)", pincodePh: "638001",
+      area: "டெலிவரி பகுதி", near: "2 கி.மீ. வரை – ₹20", mid: "2 முதல் 5 கி.மீ. வரை – ₹40",
+      areaHelp: "ஈரோடு உணவகத்திலிருந்து 5 கி.மீ. வரை டெலிவரி செய்கிறோம். 5 கி.மீ. தாண்டி டெலிவரி இல்லை.",
+      payment: "பணம் செலுத்துதல்", cod: "டெலிவரியில் ரொக்கமாக", upi: "UPI (Google Pay / PhonePe)",
+      upiBox: (amt, id) => `Google Pay அல்லது PhonePe மூலம் UPI ID <strong>${id}</strong>க்கு <strong>₹${amt}</strong> செலுத்துங்கள். பின்னர் <strong>ஆர்டர் செய்</strong> என்பதை அழுத்துங்கள்.`,
+      subtotal: "மொத்தம்", delivery: "டெலிவரி", total: "மொத்த தொகை", chooseArea: "பகுதியை தேர்ந்தெடுக்கவும்",
+      place: "ஆர்டர் செய்", saving: "ஆர்டர் செய்யப்படுகிறது...",
+      minWarn: (n) => `குறைந்தபட்ச ஆர்டர் ₹100. ஆர்டர் செய்ய ₹${n} மேலும் சேர்க்கவும்.`,
+      errName: "உங்கள் முழு பெயரை உள்ளிடவும்.", errPhone: "சரியான 10 இலக்க மொபைல் எண்ணை உள்ளிடவும்.",
+      errAddress: "முழு டெலிவரி முகவரியை உள்ளிடவும்.", errPin: "6 இலக்க பின்கோடை உள்ளிடவும்.",
+      errArea: "டெலிவரி பகுதியை தேர்ந்தெடுக்கவும்.", errPay: "பணம் செலுத்தும் முறையை தேர்ந்தெடுக்கவும்.",
+      empty: "உங்கள் கார்ட் காலியாக உள்ளது. உணவுகளை சேர்க்க மெனுவுக்கு திரும்பவும்.",
+      doneTitle: "ஆர்டர் கிடைத்தது!", doneText: "உணவகம் உறுதிப்படுத்த, உங்கள் ஆர்டரை WhatsApp மூலம் அனுப்புங்கள்.",
+      sendWa: "WhatsApp மூலம் ஆர்டரை அனுப்பு", doneCod: "ஆர்டர் வரும்போது ரொக்கமாக செலுத்துங்கள்.",
+      doneUpi: "UPI பணம் செலுத்திய திரையை தயாராக வைத்திருங்கள்.", loadErr: "மெனுவை ஏற்ற முடியவில்லை. இணைய இணைப்பை சரிபார்க்கவும்."
+    }
+  };
+
+  let lang = localStorage.getItem("freshbite-lang") || "en";
+  let items = [];
+  let orderDone = false;
+  const $ = (id) => document.getElementById(id);
+  const t = (key, arg) => {
+    const v = T[lang][key] ?? T.en[key];
+    return typeof v === "function" ? v(arg, settings.upiId) : v;
+  };
+  function esc(s) {
+    return String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  }
+
+  function getCart() { return JSON.parse(localStorage.getItem("freshbite-cart") || "{}"); }
+  function saveCart(cart) { localStorage.setItem("freshbite-cart", JSON.stringify(cart)); }
+
+  // Only available dishes that still exist are ordered, with prices from the database
+  function cartLines() {
+    const cart = getCart();
+    return Object.entries(cart)
+      .map(([id, qty]) => {
+        const item = items.find((x) => x.id === id);
+        return item && item.available !== false && qty > 0 ? { item, qty } : null;
+      })
+      .filter(Boolean);
+  }
+
+  function selectedZone() { return document.querySelector('input[name="zone"]:checked')?.value || null; }
+  function selectedPay() { return document.querySelector('input[name="pay"]:checked')?.value || null; }
+
+  function totals() {
+    const ls = cartLines();
+    const sub = ls.reduce((s, l) => s + l.qty * Number(l.item.price), 0);
+    const zone = selectedZone();
+    const fee = zone ? FEES[zone] : 0;
+    return { ls, sub, zone, fee, total: sub + fee };
+  }
+
+  function render() {
+    if (orderDone) return;
+    document.documentElement.lang = lang === "ta" ? "ta" : "en";
+    document.querySelectorAll("[data-i18n]").forEach((el) => { el.innerHTML = t(el.dataset.i18n); });
+    document.querySelectorAll("[data-i18n-ph]").forEach((el) => { el.placeholder = t(el.dataset.i18nPh); });
+    $("langEn").classList.toggle("on", lang === "en");
+    $("langTa").classList.toggle("on", lang === "ta");
+
+    const { ls, sub, zone, fee, total } = totals();
+    const pay = selectedPay();
+    const hasItems = ls.length > 0;
+
+    $("summary").hidden = !hasItems;
+    $("formSec").hidden = !hasItems;
+    $("emptySec").hidden = hasItems;
+
+    $("lines").innerHTML = ls.map((l) => `
+      <div class="line">
+        <div class="info">
+          <div class="nm">${esc(lang === "ta" && l.item.nameTa ? l.item.nameTa : l.item.nameEn)}</div>
+          <div class="price">₹${esc(l.item.price)} × ${l.qty} = ₹${Number(l.item.price) * l.qty}</div>
+        </div>
+        <div class="stepper">
+          <button data-act="dec" data-id="${esc(l.item.id)}">−</button>
+          <span>${l.qty}</span>
+          <button data-act="inc" data-id="${esc(l.item.id)}">+</button>
+        </div>
+      </div>`).join("");
+
+    $("subtotal").textContent = `₹${sub}`;
+    $("deliveryFee").textContent = zone ? `₹${fee}` : t("chooseArea");
+    $("total").textContent = zone ? `₹${total}` : `₹${sub}`;
+
+    $("optNear").classList.toggle("sel", zone === "near");
+    $("optMid").classList.toggle("sel", zone === "mid");
+    $("optCod").classList.toggle("sel", pay === "COD");
+    $("optUpi").classList.toggle("sel", pay === "UPI");
+
+    $("upiBox").hidden = pay !== "UPI";
+    $("upiBox").innerHTML = t("upiBox", zone ? total : sub);
+
+    const remaining = MIN_ORDER - sub;
+    $("warn").hidden = !(hasItems && remaining > 0);
+    $("warn").textContent = t("minWarn", remaining);
+    $("placeBtn").disabled = !hasItems || remaining > 0;
+  }
+
+  async function placeOrder() {
+    const err = $("err");
+    err.textContent = "";
+    const { ls, sub, zone, fee, total } = totals();
+    const name = $("name").value.trim();
+    const phone = $("phone").value.trim();
+    const address = $("address").value.trim();
+    const pin = $("pincode").value.trim();
+    const pay = selectedPay();
+
+    if (name.length < 2 || name.length > 80) { err.textContent = t("errName"); return; }
+    if (!/^[6-9]\d{9}$/.test(phone)) { err.textContent = t("errPhone"); return; }
+    if (address.length < 10) { err.textContent = t("errAddress"); return; }
+    if (!/^\d{6}$/.test(pin)) { err.textContent = t("errPin"); return; }
+    if (!zone) { err.textContent = t("errArea"); return; }
+    if (!pay) { err.textContent = t("errPay"); return; }
+    if (ls.length === 0 || sub < MIN_ORDER) return;
+
+    const zoneLabel = zone === "near" ? "Within 2 km" : "2 to 5 km";
+    const payLabel = pay === "COD" ? "Cash on Delivery" : "UPI (Google Pay / PhonePe)";
+    const orderItems = ls.map((l) => ({
+      id: l.item.id,
+      nameEn: l.item.nameEn,
+      nameTa: l.item.nameTa || "",
+      price: Number(l.item.price),
+      qty: l.qty,
+      lineTotal: l.qty * Number(l.item.price)
+    }));
+
+    $("placeBtn").disabled = true;
+    $("placeBtn").textContent = t("saving");
+    try {
+      const ref = await addDoc(collection(db, "orders"), {
+        customerName: name,
+        phone,
+        address,
+        pincode: pin,
+        deliveryZone: zoneLabel,
+        items: orderItems,
+        subtotal: sub,
+        deliveryFee: fee,
+        total,
+        paymentMethod: pay,
+        status: "Pending",
+        language: lang,
+        createdAt: serverTimestamp()
+      });
+
+      const orderNo = ref.id.slice(0, 6).toUpperCase();
+      const lines = orderItems.map((i) => `- ${i.qty} × ${i.nameEn} (₹${i.lineTotal})`).join("\n");
+      const waText =
+`New order – FreshBite
+Order: #${orderNo}
+Name: ${name}
+Phone: ${phone}
+Address: ${address}
+Pincode: ${pin}
+Delivery area: ${zoneLabel}
+Items:
+${lines}
+Subtotal: ₹${sub}
+Delivery: ₹${fee}
+Total: ₹${total}
+Payment: ${payLabel}`;
+
+      orderDone = true;
+      localStorage.removeItem("freshbite-cart");
+      $("formSec").hidden = true;
+      $("summary").hidden = true;
+      $("emptySec").hidden = true;
+      $("done").hidden = false;
+      $("orderId").textContent = "#" + orderNo;
+      $("waBtn").href = `https://wa.me/${settings.whatsapp}?text=${encodeURIComponent(waText)}`;
+      $("doneNote").textContent = pay === "COD" ? t("doneCod") : t("doneUpi");
+      window.scrollTo(0, 0);
+    } catch (e) {
+      err.textContent = "Could not place order: " + e.message;
+      $("placeBtn").disabled = false;
+      $("placeBtn").textContent = t("place");
+    }
+  }
+
+  // Events
+  $("lines").addEventListener("click", (e) => {
+    const btn = e.target.closest("button[data-act]");
+    if (!btn) return;
+    const cart = getCart();
+    const id = btn.dataset.id;
+    cart[id] = (cart[id] || 0) + (btn.dataset.act === "inc" ? 1 : -1);
+    if (cart[id] <= 0) delete cart[id];
+    saveCart(cart);
+    render();
+  });
+  document.querySelectorAll('input[name="zone"], input[name="pay"]').forEach((r) => r.addEventListener("change", render));
+  $("placeBtn").addEventListener("click", placeOrder);
+  $("langEn").onclick = () => { lang = "en"; localStorage.setItem("freshbite-lang", lang); render(); };
+  $("langTa").onclick = () => { lang = "ta"; localStorage.setItem("freshbite-lang", lang); render(); };
+
+  // Load WhatsApp number and UPI ID from settings (set in the admin Settings screen later)
+  getDoc(doc(db, "settings", "main"))
+    .then((s) => {
+      if (s.exists()) {
+        const d = s.data();
+        applyFonts(d.fonts);
+        if (d.whatsapp) settings.whatsapp = d.whatsapp;
+        if (d.upiId) settings.upiId = d.upiId;
+        render();
+      }
+    })
+    .catch(() => {});
+
+  // Live prices and availability
+  onSnapshot(
+    query(collection(db, "foodItems"), orderBy("displayOrder")),
+    (snap) => {
+      items = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+      const cart = getCart();
+      let changed = false;
+      for (const id of Object.keys(cart)) {
+        const item = items.find((x) => x.id === id);
+        if (!item || item.available === false) { delete cart[id]; changed = true; }
+      }
+      if (changed) saveCart(cart);
+      render();
+    },
+    () => { $("err").textContent = T[lang].loadErr; }
+  );
+
+  render();
+</script>
+</body>
+</html>

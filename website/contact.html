@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>FreshBite – Contact us</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Tamil:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root { --orange:#F26B1D; --green:#14532D; --text:#1F2937; --muted:#6B7280; --line:#E7E5E0; --bg:#FAFAF9; }
+  * { box-sizing:border-box; }
+  [hidden] { display:none !important; }
+  body { margin:0; font-family:"Noto Sans Tamil", system-ui, sans-serif; background:var(--bg); color:var(--text); }
+  header { background:#fff; border-bottom:1px solid var(--line); position:sticky; top:0; z-index:10; }
+  .top { display:flex; justify-content:space-between; align-items:center; padding:12px 16px; gap:10px; }
+  .logo { font-size:22px; font-weight:800; color:var(--green); text-decoration:none; }
+  .logo span { color:var(--orange); }
+  .lang { display:flex; border:1px solid #D6D3CE; border-radius:999px; overflow:hidden; }
+  .lang button { background:#fff; border:0; padding:7px 12px; font-size:14px; font-weight:700; color:var(--muted); cursor:pointer; }
+  .lang button.on { background:var(--green); color:#fff; }
+  main { max-width:560px; margin:0 auto; padding:18px 16px 60px; }
+  h1 { font-size:24px; margin:4px 0 14px; color:var(--green); }
+  .card { background:#fff; border:1px solid var(--line); border-radius:14px; padding:16px; margin-bottom:12px; }
+  .label { font-size:12px; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:.04em; }
+  .value { font-size:16px; margin-top:4px; line-height:1.5; }
+  .value a { color:var(--green); font-weight:700; text-decoration:none; }
+  .btns { display:grid; grid-template-columns:1fr; gap:10px; margin-top:6px; }
+  .btn { display:block; text-align:center; text-decoration:none; padding:14px; border-radius:12px; font-weight:800; font-size:16px; color:#fff; }
+  .call { background:var(--green); }
+  .wa { background:#25D366; }
+  .map { background:var(--orange); }
+  .back { display:block; text-align:center; margin-top:18px; color:var(--green); font-weight:700; text-decoration:none; }
+  .note { color:var(--muted); text-align:center; padding:20px 0; }
+.logo{display:flex;align-items:center;gap:8px;text-decoration:none;font-size:22px}.logo strong{color:#14532D;font-weight:800}.logo b{color:#F26B1D;font-weight:800}
+  :root{--font-hero:"Playfair Display","Noto Serif Tamil",serif;--font-heading:"Poppins","Noto Sans Tamil",system-ui,sans-serif;--font-body:"Inter","Noto Sans Tamil",system-ui,sans-serif}
+  body,button,input,select,textarea{font-family:var(--font-body)!important}
+  h1,.logo strong{font-family:var(--font-hero)!important}
+  h2,h3,.nm{font-family:var(--font-heading)!important}
+  h1{font-size:clamp(26px,5.6vw,44px)}
+  h2{font-size:clamp(20px,3.2vw,28px)}
+</style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <a class="logo" href="index.html"><svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true"><path d="M4 20h32a16 16 0 0 1-32 0z" fill="#F26B1D"/><path d="M11 20c0-5.5 3.5-9 9-10 0 5.5-3.5 9-9 10z" fill="#14532D"/><path d="M22 20c.8-4.2 3.6-6.6 8.5-6.6-.8 4.2-3.6 6.6-8.5 6.6z" fill="#14532D"/><rect x="2" y="20" width="36" height="3" rx="1.5" fill="#14532D"/></svg><strong>Fresh<b>Bite</b></strong></a>
+    <div class="lang">
+      <button id="langEn" class="on">English</button>
+      <button id="langTa">தமிழ்</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <h1 id="title"></h1>
+  <div id="content"></div>
+  <a class="back" href="menu.html" id="backLink"></a>
+</main>
+
+<script type="module">
+  import { db } from "./src/firebase-config.js";
+  import { doc, getDoc } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+  import { applyFonts } from "./src/theme.js";
+
+  const T = {
+    en: { title: "Contact us", address: "Address", phone: "Phone", call: "Call us", whatsapp: "Chat on WhatsApp",
+          map: "Open in Google Maps", back: "← Back to menu", waMsg: "Hello FreshBite, I would like to know more.",
+          notSet: "Contact details will be shown here soon." },
+    ta: { title: "தொடர்பு கொள்ள", address: "முகவரி", phone: "தொலைபேசி", call: "அழைக்க",
+          whatsapp: "WhatsApp-ல் பேசுங்கள்", map: "Google Maps-ல் பார்க்க", back: "← மெனுவுக்கு திரும்பு",
+          waMsg: "வணக்கம் FreshBite, மேலும் தெரிந்துகொள்ள விரும்புகிறேன்.", notSet: "தொடர்பு விவரங்கள் விரைவில் இங்கே காட்டப்படும்." }
+  };
+
+  let lang = localStorage.getItem("freshbite-lang") || "en";
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  let settings = null;
+
+  function render() {
+    const L = T[lang];
+    document.documentElement.lang = lang === "ta" ? "ta" : "en";
+    $("title").textContent = L.title;
+    $("backLink").textContent = L.back;
+    $("langEn").classList.toggle("on", lang === "en");
+    $("langTa").classList.toggle("on", lang === "ta");
+
+    if (!settings) { $("content").innerHTML = `<p class="note">${L.notSet}</p>`; return; }
+    const phone = settings.phone || "";
+    const wa = settings.whatsapp || "";
+    const waLink = wa ? `https://wa.me/${esc(wa)}?text=${encodeURIComponent(L.waMsg)}` : "";
+
+    $("content").innerHTML = `
+      ${settings.address ? `<div class="card"><div class="label">${L.address}</div><div class="value">${esc(settings.address)}</div></div>` : ""}
+      ${phone ? `<div class="card"><div class="label">${L.phone}</div><div class="value"><a href="tel:+${esc(phone)}">+${esc(phone)}</a></div></div>` : ""}
+      <div class="btns">
+        ${phone ? `<a class="btn call" href="tel:+${esc(phone)}">📞 ${L.call}</a>` : ""}
+        ${waLink ? `<a class="btn wa" target="_blank" rel="noopener" href="${waLink}">${L.whatsapp}</a>` : ""}
+        ${settings.mapsLink ? `<a class="btn map" target="_blank" rel="noopener" href="${esc(settings.mapsLink)}">${L.map}</a>` : ""}
+      </div>`;
+  }
+
+  $("langEn").onclick = () => { lang = "en"; localStorage.setItem("freshbite-lang", lang); render(); };
+  $("langTa").onclick = () => { lang = "ta"; localStorage.setItem("freshbite-lang", lang); render(); };
+
+  getDoc(doc(db, "settings", "main"))
+    .then((s) => { if (s.exists()) settings = s.data(); applyFonts(settings && settings.fonts); render(); })
+    .catch(() => render());
+  render();
+</script>
+</body>
+</html>
