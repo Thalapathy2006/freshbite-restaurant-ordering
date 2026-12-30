@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FreshBite – Import sample menu (TEST ONLY)</title>
+<style>body{font-family:sans-serif;max-width:520px;margin:40px auto;padding:0 16px}button{background:#F26B1D;color:#fff;border:0;padding:12px 18px;border-radius:8px;font-size:15px;cursor:pointer}#log{margin-top:16px;white-space:pre-wrap;font-size:14px}</style>
+</head>
+<body>
+<h2>Import sample menu</h2>
+<p>Adds the sample dishes from <code>menu.json</code> to Firestore. Run this once for testing.</p>
+<p><strong>Remove this file before launch.</strong></p>
+<button id="go">Import sample menu</button>
+<div id="log"></div>
+<script type="module">
+import { db } from "../src/firebase-config.js";
+import { collection, addDoc, getDocs } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+document.getElementById("go").onclick = async () => {
+  const log = document.getElementById("log");
+  try {
+    const existing = await getDocs(collection(db, "foodItems"));
+    if (!existing.empty) {
+      log.textContent = "Menu already has items. Import skipped to avoid duplicates.";
+      return;
+    }
+    const items = await (await fetch("./menu.json")).json();
+    for (const item of items) {
+      await addDoc(collection(db, "foodItems"), { ...item, createdAt: new Date() });
+    }
+    log.textContent = `Done: ${items.length} items added.`;
+  } catch (e) {
+    log.textContent = "Error: " + e.message + "\n(Rules may block this until you are logged in as owner.)";
+  }
+};
+</script>
+</body>
+</html>
