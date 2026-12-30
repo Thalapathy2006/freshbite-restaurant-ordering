@@ -8,4 +8,5 @@ Live demo: https://velvety-semolina-187c36.netlify.app
 
 K. Thalapathy
 B.Tech AI and DS
+
 GitHub: github.com/Thalapathy2006
