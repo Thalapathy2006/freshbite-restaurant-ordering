@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>FreshBite Admin Login</title>
+<style>
+  :root { --orange:#F26B1D; --green:#14532D; --text:#1F2937; --muted:#6B7280; --line:#E7E5E0; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: system-ui, sans-serif; background:#F5F5F4; color:var(--text); min-height:100vh; display:flex; align-items:center; justify-content:center; padding:20px; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:16px; padding:28px 24px; width:100%; max-width:380px; }
+  .brand { color:var(--green); font-size:24px; font-weight:700; margin:0 0 4px; }
+  .sub { color:var(--muted); font-size:14px; margin:0 0 22px; }
+  label { display:block; font-size:14px; margin-bottom:6px; font-weight:600; }
+  input { width:100%; font-size:16px; padding:12px; border:1px solid #D6D3CE; border-radius:8px; margin-bottom:16px; }
+  button { width:100%; background:var(--orange); color:#fff; border:0; font-size:16px; font-weight:600; padding:14px; border-radius:10px; cursor:pointer; }
+  button:disabled { opacity:.6; }
+  .error { color:#B91C1C; font-size:14px; min-height:20px; margin:12px 0 0; }
+</style>
+</head>
+<body>
+<div class="card">
+  <h1 class="brand">FreshBite Admin</h1>
+  <p class="sub">Owner login only</p>
+  <label for="email">Email</label>
+  <input id="email" type="email" autocomplete="username" placeholder="owner@example.com">
+  <label for="password">Password</label>
+  <input id="password" type="password" autocomplete="current-password" placeholder="Your password">
+  <button id="loginBtn">Log in</button>
+  <p class="error" id="error"></p>
+</div>
+
+<script type="module">
+  import { login } from "../src/auth.js";
+  import { auth } from "../src/firebase-config.js";
+  import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+  import { isOwner } from "../src/auth.js";
+
+  const emailEl = document.getElementById("email");
+  const passEl = document.getElementById("password");
+  const btn = document.getElementById("loginBtn");
+  const errEl = document.getElementById("error");
+
+  // If the owner is already logged in, go straight to the dashboard
+  onAuthStateChanged(auth, async (user) => {
+    if (user && await isOwner(user)) window.location.replace("./dashboard.html");
+  });
+
+  btn.addEventListener("click", async () => {
+    errEl.textContent = "";
+    if (!emailEl.value || !passEl.value) {
+      errEl.textContent = "Please enter your email and password.";
+      return;
+    }
+    btn.disabled = true;
+    btn.textContent = "Checking...";
+    try {
+      await login(emailEl.value.trim(), passEl.value);
+      window.location.replace("./dashboard.html");
+    } catch (err) {
+      const friendly = err.code === "auth/invalid-credential" || err.code === "auth/wrong-password" || err.code === "auth/user-not-found"
+        ? "Wrong email or password."
+        : err.message;
+      errEl.textContent = friendly;
+      btn.disabled = false;
+      btn.textContent = "Log in";
+    }
+  });
+</script>
+</body>
+</html>

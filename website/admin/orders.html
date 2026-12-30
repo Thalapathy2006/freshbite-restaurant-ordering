@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>FreshBite Admin – Orders</title>
+<style>
+  :root { --orange:#F26B1D; --green:#14532D; --text:#1F2937; --muted:#6B7280; --line:#E7E5E0; }
+  * { box-sizing:border-box; }
+  [hidden] { display:none !important; }
+  body { margin:0; font-family:system-ui, sans-serif; background:#F5F5F4; color:var(--text); min-height:100vh; }
+  #loading { padding:40px; text-align:center; color:var(--muted); }
+  header { background:var(--green); color:#fff; display:flex; justify-content:space-between; align-items:center; padding:14px 16px; }
+  header h1 { font-size:18px; margin:0; }
+  button { font-family:inherit; cursor:pointer; }
+  #logoutBtn { background:#fff; color:var(--green); border:0; padding:8px 14px; border-radius:8px; font-weight:600; }
+  nav { display:flex; gap:8px; overflow-x:auto; padding:12px 16px; background:#fff; border-bottom:1px solid var(--line); }
+  nav a { white-space:nowrap; padding:8px 14px; border-radius:8px; color:var(--green); text-decoration:none; font-weight:600; font-size:14px; background:#F0FDF4; }
+  nav a.active { background:var(--orange); color:#fff; }
+  main { padding:16px; max-width:900px; margin:0 auto; }
+  .filters { display:flex; gap:8px; overflow-x:auto; margin-bottom:14px; }
+  .chip { white-space:nowrap; border:1px solid #D6D3CE; background:#fff; border-radius:999px; padding:8px 14px; font-weight:600; font-size:14px; color:var(--text); }
+  .chip.on { background:var(--green); border-color:var(--green); color:#fff; }
+  .count { color:var(--muted); font-size:14px; margin-bottom:10px; }
+  .order { background:#fff; border:1px solid var(--line); border-radius:12px; padding:14px; margin-bottom:12px; }
+  .order.new { border-color:var(--orange); box-shadow:0 0 0 2px #FFEDD5; }
+  .head { display:flex; justify-content:space-between; align-items:flex-start; gap:10px; }
+  .no { font-weight:800; font-size:16px; }
+  .when { color:var(--muted); font-size:13px; margin-top:2px; }
+  .pay { font-size:12px; font-weight:800; padding:4px 9px; border-radius:6px; white-space:nowrap; }
+  .pay.COD { background:#FEF3C7; color:#92400E; }
+  .pay.UPI { background:#DBEAFE; color:#1E40AF; }
+  .cust { margin-top:10px; font-size:15px; }
+  .cust a { color:var(--green); font-weight:700; }
+  .addr { color:var(--muted); font-size:14px; margin-top:4px; line-height:1.4; }
+  ul.items { margin:10px 0 0; padding-left:18px; font-size:14px; line-height:1.6; }
+  .sums { margin-top:10px; font-size:14px; color:var(--muted); display:flex; flex-wrap:wrap; gap:14px; }
+  .sums strong { color:var(--text); font-size:16px; }
+  .status-label { font-size:13px; font-weight:700; margin:12px 0 6px; color:var(--muted); }
+  .status-row { display:grid; grid-template-columns:repeat(2,1fr); gap:8px; }
+  .st { border:1px solid #D6D3CE; background:#fff; border-radius:10px; padding:11px; font-weight:700; font-size:14px; color:var(--text); }
+  .st.cur { color:#fff; border-color:transparent; }
+  .st.cur.Pending { background:#B45309; }
+  .st.cur.Preparing { background:#1D4ED8; }
+  .st.cur.Ready { background:#7C3AED; }
+  .st.cur.Delivered { background:#15803D; }
+  .wa { display:block; margin-top:10px; text-align:center; background:#25D366; color:#fff; text-decoration:none; padding:11px; border-radius:10px; font-weight:700; font-size:14px; }
+  #empty { text-align:center; color:var(--muted); padding:30px 10px; }
+  .error { color:#B91C1C; padding:12px; }
+</style>
+</head>
+<body>
+<div id="loading">Checking your login...</div>
+
+<div id="app" hidden>
+  <header>
+    <h1>FreshBite Admin</h1>
+    <button id="logoutBtn">Log out</button>
+  </header>
+  <nav>
+    <a href="./dashboard.html">Dashboard</a>
+    <a href="./food-items.html">Food items</a>
+    <a class="active" href="./orders.html">Orders</a>
+    <a href="./settings.html">Settings</a>
+  </nav>
+
+  <main>
+    <div class="filters" id="filters"></div>
+    <div class="count" id="count"></div>
+    <div id="list"></div>
+    <p id="empty" hidden>No orders here yet.</p>
+    <p class="error" id="error" hidden></p>
+  </main>
+</div>
+
+<script type="module">
+  import { protectAdminPage, logout } from "../src/auth.js";
+  import { db } from "../src/firebase-config.js";
+  import { collection, onSnapshot, query, orderBy, doc, updateDoc } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+  const STATUSES = ["Pending", "Preparing", "Ready", "Delivered"];
+  const FILTERS = ["All", ...STATUSES];
+  const $ = (id) => document.getElementById(id);
+  let orders = [];
+  let filter = "All";
+  let listening = false;
+
+  function esc(s) {
+    return String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  }
+  function shortId(id) { return id.slice(0, 6).toUpperCase(); }
+  function whenText(o) {
+    const d = o.createdAt && o.createdAt.toDate ? o.createdAt.toDate() : null;
+    return d ? d.toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" }) : "Just now";
+  }
+
+  function renderFilters() {
+    $("filters").innerHTML = FILTERS.map((f) => {
+      const n = f === "All" ? orders.length : orders.filter((o) => o.status === f).length;
+      return `<button class="chip ${f === filter ? "on" : ""}" data-filter="${f}">${f} (${n})</button>`;
+    }).join("");
+  }
+
+  function card(o) {
+    const cur = o.status || "Pending";
+    const items = (o.items || []).map((i) =>
+      `<li>${esc(i.qty)} × ${esc(i.nameEn)} — ₹${esc(i.lineTotal)}</li>`).join("");
+    const waMsg = `Hello ${o.customerName}, your FreshBite order #${shortId(o.id)} is now: ${cur}.`;
+    return `
+      <article class="order ${cur === "Pending" ? "new" : ""}">
+        <div class="head">
+          <div>
+            <div class="no">#${shortId(o.id)}</div>
+            <div class="when">${esc(whenText(o))}</div>
+          </div>
+          <span class="pay ${esc(o.paymentMethod)}">${o.paymentMethod === "COD" ? "Cash on Delivery" : "UPI"}</span>
+        </div>
+        <div class="cust"><strong>${esc(o.customerName)}</strong> · <a href="tel:+91${esc(o.phone)}">${esc(o.phone)}</a></div>
+        <div class="addr">${esc(o.address)} · Pincode ${esc(o.pincode)} · ${esc(o.deliveryZone)}</div>
+        <ul class="items">${items}</ul>
+        <div class="sums">
+          <span>Subtotal ₹${esc(o.subtotal)}</span>
+          <span>Delivery ₹${esc(o.deliveryFee)}</span>
+          <span>Total <strong>₹${esc(o.total)}</strong></span>
+        </div>
+        <div class="status-label">Order status</div>
+        <div class="status-row">
+          ${STATUSES.map((s) => `
+            <button class="st ${s === cur ? "cur " + s : ""}" data-id="${esc(o.id)}" data-status="${s}">${s}</button>`).join("")}
+        </div>
+        <a class="wa" target="_blank" rel="noopener"
+           href="https://wa.me/91${esc(o.phone)}?text=${encodeURIComponent(waMsg)}">Message customer on WhatsApp</a>
+      </article>`;
+  }
+
+  function renderList() {
+    const list = orders.filter((o) => filter === "All" || (o.status || "Pending") === filter);
+    $("list").innerHTML = list.map(card).join("");
+    $("empty").hidden = list.length > 0;
+    $("count").textContent = `${list.length} order${list.length === 1 ? "" : "s"} shown`;
+  }
+
+  function render() { renderFilters(); renderList(); }
+
+  $("filters").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-filter]");
+    if (!b) return;
+    filter = b.dataset.filter;
+    render();
+  });
+
+  $("list").addEventListener("click", async (e) => {
+    const b = e.target.closest("[data-status]");
+    if (!b) return;
+    try {
+      await updateDoc(doc(db, "orders", b.dataset.id), { status: b.dataset.status });
+    } catch (err) {
+      alert("Could not update status: " + err.message);
+    }
+  });
+
+  function startListening() {
+    if (listening) return;
+    listening = true;
+    onSnapshot(
+      query(collection(db, "orders"), orderBy("createdAt", "desc")),
+      (snap) => {
+        orders = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        $("error").hidden = true;
+        render();
+      },
+      (err) => {
+        $("error").hidden = false;
+        $("error").textContent = "Could not load orders: " + err.message;
+      }
+    );
+  }
+
+  protectAdminPage(() => {
+    $("loading").hidden = true;
+    $("app").hidden = false;
+    startListening();
+  });
+  $("logoutBtn").addEventListener("click", logout);
+</script>
+</body>
+</html>

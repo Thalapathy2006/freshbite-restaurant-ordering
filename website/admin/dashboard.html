@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>FreshBite Admin – Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root { --green:#14532D; --green-2:#0F3D22; --green-3:#1F7A43; --orange:#F26B1D; --orange-2:#FF8A4C;
+          --ink:#0F172A; --muted:#64748B; --line:#E7EAE7; --bg:#F5F7F5; --card:#FFFFFF;
+          --up:#15803D; --down:#B91C1C;
+          --shadow:0 1px 2px rgba(15,23,42,.04), 0 8px 24px rgba(15,23,42,.06); }
+  * { box-sizing:border-box; }
+  [hidden] { display:none !important; }
+  body { margin:0; font-family:Inter, system-ui, sans-serif; background:var(--bg); color:var(--ink); min-height:100vh; -webkit-font-smoothing:antialiased; }
+  button, a { font-family:inherit; }
+
+  .hero { background:radial-gradient(circle at 92% 0%, rgba(242,107,29,.38), transparent 45%), linear-gradient(135deg, var(--green-2), var(--green) 60%, var(--green-3)); color:#fff; padding:22px 18px 74px; }
+  .hero-top { display:flex; justify-content:space-between; align-items:flex-start; gap:12px; max-width:1080px; margin:0 auto; }
+  .greet small { display:block; color:#A7F3D0; font-size:12px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; }
+  .greet h1 { margin:6px 0 2px; font-size:24px; font-weight:800; letter-spacing:-.02em; }
+  .greet p { margin:0; color:#D1FAE5; font-size:14px; }
+  .right { display:flex; flex-direction:column; align-items:flex-end; gap:10px; }
+  .live { display:inline-flex; align-items:center; gap:8px; background:rgba(255,255,255,.14); padding:6px 12px; border-radius:999px; font-size:12px; font-weight:600; }
+  .dot { width:8px; height:8px; border-radius:50%; background:#4ADE80; animation:pulse 1.8s infinite; }
+  @keyframes pulse { 0% { box-shadow:0 0 0 0 rgba(74,222,128,.7); } 70% { box-shadow:0 0 0 8px rgba(74,222,128,0); } 100% { box-shadow:0 0 0 0 rgba(74,222,128,0); } }
+  #logoutBtn { background:#fff; color:var(--green); border:0; padding:8px 14px; border-radius:10px; font-weight:700; font-size:13px; cursor:pointer; }
+
+  .wrap { max-width:1080px; margin:-52px auto 0; padding:0 14px 40px; position:relative; }
+  nav.tabs { display:flex; gap:6px; overflow-x:auto; background:#fff; border-radius:16px; padding:6px; box-shadow:var(--shadow); margin-bottom:16px; }
+  nav.tabs a { white-space:nowrap; padding:9px 16px; border-radius:11px; color:var(--muted); text-decoration:none; font-weight:600; font-size:14px; }
+  nav.tabs a.on { background:var(--green); color:#fff; }
+
+  .toolbar { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px; }
+  .seg { display:inline-flex; background:#fff; border-radius:12px; padding:4px; box-shadow:var(--shadow); }
+  .seg button { border:0; background:transparent; padding:8px 14px; border-radius:9px; font-weight:600; font-size:13px; color:var(--muted); cursor:pointer; }
+  .seg button.on { background:var(--ink); color:#fff; }
+  .actions { display:flex; gap:8px; flex-wrap:wrap; }
+  .btn { border:0; border-radius:11px; padding:10px 14px; font-weight:700; font-size:13px; cursor:pointer; text-decoration:none; display:inline-flex; align-items:center; gap:6px; }
+  .btn.primary { background:var(--orange); color:#fff; }
+  .btn.light { background:#fff; color:var(--ink); box-shadow:var(--shadow); }
+
+  .kpis { display:grid; grid-template-columns:repeat(2,1fr); gap:12px; }
+  @media (min-width:800px) { .kpis { grid-template-columns:repeat(4,1fr); } }
+  .card { background:var(--card); border-radius:18px; padding:16px; box-shadow:var(--shadow); }
+  .kpi .lab { font-size:11px; color:var(--muted); font-weight:700; text-transform:uppercase; letter-spacing:.06em; }
+  .kpi .val { font-size:26px; font-weight:800; margin:6px 0 4px; letter-spacing:-.02em; }
+  .delta { font-size:12px; font-weight:700; color:var(--muted); }
+  .delta.up { color:var(--up); }
+  .delta.down { color:var(--down); }
+
+  .grid2 { display:grid; grid-template-columns:1fr; gap:12px; margin-top:12px; }
+  @media (min-width:850px) { .grid2 { grid-template-columns:1.6fr 1fr; } }
+  .card h3 { margin:0 0 3px; font-size:15px; font-weight:700; }
+  .card .sub { margin:0 0 14px; font-size:12px; color:var(--muted); }
+
+  .chart { display:flex; align-items:flex-end; gap:8px; height:170px; padding-top:6px; }
+  .col { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; height:100%; gap:6px; min-width:0; }
+  .bar { width:100%; max-width:46px; border-radius:10px 10px 4px 4px; background:linear-gradient(180deg, var(--orange-2), var(--orange)); min-height:4px; }
+  .bar.today { background:linear-gradient(180deg, #34D399, var(--green-3)); }
+  .col .v { font-size:11px; color:var(--muted); font-weight:600; white-space:nowrap; }
+  .col .d { font-size:11px; color:var(--ink); font-weight:600; }
+
+  .stages { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; }
+  .stg { border-radius:14px; padding:12px 6px; text-align:center; }
+  .stg b { display:block; font-size:22px; font-weight:800; }
+  .stg span { font-size:11px; font-weight:700; }
+  .stack { display:flex; height:12px; border-radius:999px; overflow:hidden; background:#EEF2EF; margin:6px 0 14px; }
+  .stack i { display:block; height:100%; }
+  .legend { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .legend div { font-size:13px; color:var(--muted); }
+  .legend b { display:block; font-size:19px; color:var(--ink); }
+
+  .row { display:flex; justify-content:space-between; align-items:center; gap:10px; padding:10px 0; border-bottom:1px solid var(--line); font-size:14px; }
+  .row:last-child { border-bottom:0; }
+  .rank { width:28px; height:28px; border-radius:9px; background:#ECFDF5; color:var(--green); font-weight:800; font-size:12px; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+  .grow { flex:1; min-width:0; }
+  .grow b { display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-weight:700; }
+  .grow span { color:var(--muted); font-size:12px; }
+  .pill { font-size:11px; font-weight:700; padding:4px 9px; border-radius:999px; white-space:nowrap; }
+  .Pending { background:#FEF3C7; color:#92400E; }
+  .Preparing { background:#DBEAFE; color:#1E40AF; }
+  .Ready { background:#EDE9FE; color:#5B21B6; }
+  .Delivered { background:#DCFCE7; color:#166534; }
+  .empty { color:var(--muted); text-align:center; padding:18px 0; font-size:14px; }
+  .err { color:var(--down); font-weight:600; margin-top:12px; }
+</style>
+</head>
+<body>
+<div id="loading" style="padding:40px;text-align:center;color:#64748B">Checking your login...</div>
+
+<div id="app" hidden>
+  <section class="hero">
+    <div class="hero-top">
+      <div class="greet">
+        <small id="dateLine"></small>
+        <h1 id="greeting"></h1>
+        <p>FreshBite · Owner dashboard</p>
+      </div>
+      <div class="right">
+        <span class="live"><span class="dot"></span><span id="liveText">Connecting…</span></span>
+        <button id="logoutBtn">Log out</button>
+      </div>
+    </div>
+  </section>
+
+  <div class="wrap">
+    <nav class="tabs">
+      <a class="on" href="./dashboard.html">Dashboard</a>
+      <a href="./orders.html">Orders</a>
+      <a href="./food-items.html">Food items</a>
+      <a href="./settings.html">Settings</a>
+    </nav>
+
+    <div class="toolbar">
+      <div class="seg" id="range">
+        <button data-r="today">Today</button>
+        <button data-r="7" class="on">7 days</button>
+        <button data-r="30">30 days</button>
+        <button data-r="all">All time</button>
+      </div>
+      <div class="actions">
+        <button class="btn light" id="exportBtn">Export CSV</button>
+        <a class="btn primary" href="./food-items.html">+ Add dish</a>
+      </div>
+    </div>
+
+    <section class="kpis">
+      <div class="card kpi"><div class="lab">Sales</div><div class="val" id="kSales">₹0</div><div class="delta" id="dSales"></div></div>
+      <div class="card kpi"><div class="lab">Orders</div><div class="val" id="kOrders">0</div><div class="delta" id="dOrders"></div></div>
+      <div class="card kpi"><div class="lab">Average order</div><div class="val" id="kAvg">₹0</div><div class="delta" id="dAvg"></div></div>
+      <div class="card kpi"><div class="lab">Waiting now</div><div class="val" id="kPending">0</div><div class="delta">Pending orders, all time</div></div>
+    </section>
+
+    <div class="grid2">
+      <section class="card">
+        <h3>Sales, last 7 days</h3>
+        <p class="sub">Daily sales in rupees. Today is highlighted in green.</p>
+        <div class="chart" id="chart"></div>
+      </section>
+      <section class="card">
+        <h3>Order pipeline</h3>
+        <p class="sub">Orders in this range, by status.</p>
+        <div class="stages" id="stages"></div>
+        <h3 style="margin-top:18px">Payment mix</h3>
+        <p class="sub">Share of orders by payment method.</p>
+        <div class="stack" id="payStack"></div>
+        <div class="legend" id="payLegend"></div>
+      </section>
+    </div>
+
+    <div class="grid2">
+      <section class="card">
+        <h3>Top dishes</h3>
+        <p class="sub">Best sellers by revenue in this range.</p>
+        <div id="top"></div>
+      </section>
+      <section class="card">
+        <h3>Latest orders</h3>
+        <p class="sub">The five most recent orders.</p>
+        <div id="recent"></div>
+      </section>
+    </div>
+
+    <p class="err" id="error" hidden></p>
+  </div>
+</div>
+
+<script type="module">
+  import { protectAdminPage, logout } from "../src/auth.js";
+  import { db } from "../src/firebase-config.js";
+  import { collection, onSnapshot, query, orderBy } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+  const $ = (id) => document.getElementById(id);
+  const DAY = 86400000;
+  const STAGES = ["Pending", "Preparing", "Ready", "Delivered"];
+  const STAGE_BG = { Pending: "#FEF3C7", Preparing: "#DBEAFE", Ready: "#EDE9FE", Delivered: "#DCFCE7" };
+  let orders = [];
+  let range = "7";
+  let listening = false;
+
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const rupees = (n) => "₹" + Math.round(Number(n || 0)).toLocaleString("en-IN");
+  const statusOf = (o) => o.status || "Pending";
+  const whenOf = (o) => (o.createdAt && o.createdAt.toDate ? o.createdAt.toDate() : new Date());
+  const startOfToday = () => { const d = new Date(); d.setHours(0, 0, 0, 0); return d.getTime(); };
+
+  // Current window and the previous window of equal length (for the % change)
+  function windowFor(r) {
+    const now = Date.now();
+    if (r === "all") return { start: 0, end: now + 1, prevStart: null, prevEnd: null };
+    if (r === "today") { const s = startOfToday(); return { start: s, end: now + 1, prevStart: s - DAY, prevEnd: s }; }
+    const days = Number(r);
+    return { start: now - days * DAY, end: now + 1, prevStart: now - 2 * days * DAY, prevEnd: now - days * DAY };
+  }
+  const inRange = (o, s, e) => { const t = whenOf(o).getTime(); return t >= s && t < e; };
+  const sumTotals = (list) => list.reduce((s, o) => s + Number(o.total || 0), 0);
+
+  function setDelta(el, cur, prev) {
+    if (prev == null) { el.className = "delta"; el.textContent = "All time"; return; }
+    if (prev === 0) {
+      el.className = "delta " + (cur > 0 ? "up" : "");
+      el.textContent = cur > 0 ? "▲ New" : "No change";
+      return;
+    }
+    const p = ((cur - prev) / prev) * 100;
+    el.className = "delta " + (p >= 0 ? "up" : "down");
+    el.textContent = `${p >= 0 ? "▲" : "▼"} ${Math.abs(p).toFixed(0)}% vs previous`;
+  }
+
+  function renderKpis(cur, prev) {
+    const sales = sumTotals(cur);
+    const n = cur.length;
+    const avg = n ? sales / n : 0;
+    $("kSales").textContent = rupees(sales);
+    $("kOrders").textContent = n;
+    $("kAvg").textContent = rupees(avg);
+    $("kPending").textContent = orders.filter((o) => statusOf(o) === "Pending").length;
+    if (prev) {
+      const pSales = sumTotals(prev);
+      setDelta($("dSales"), sales, pSales);
+      setDelta($("dOrders"), n, prev.length);
+      setDelta($("dAvg"), avg, prev.length ? pSales / prev.length : 0);
+    } else {
+      setDelta($("dSales"), 0, null);
+      setDelta($("dOrders"), 0, null);
+      setDelta($("dAvg"), 0, null);
+    }
+  }
+
+  function renderChart() {
+    const today = startOfToday();
+    const days = [];
+    for (let i = 6; i >= 0; i--) {
+      const s = today - i * DAY;
+      days.push({ s, e: s + DAY, label: new Date(s).toLocaleDateString("en-IN", { weekday: "short" }), total: 0, isToday: i === 0 });
+    }
+    orders.forEach((o) => {
+      const t = whenOf(o).getTime();
+      const d = days.find((x) => t >= x.s && t < x.e);
+      if (d) d.total += Number(o.total || 0);
+    });
+    const max = Math.max(1, ...days.map((d) => d.total));
+    $("chart").innerHTML = days.map((d) => `
+      <div class="col">
+        <div class="v">${d.total ? rupees(d.total) : ""}</div>
+        <div class="bar ${d.isToday ? "today" : ""}" style="height:${Math.max(4, (d.total / max) * 115)}px" title="${esc(d.label)}: ${rupees(d.total)}"></div>
+        <div class="d">${esc(d.label)}</div>
+      </div>`).join("");
+  }
+
+  function renderStages(cur) {
+    $("stages").innerHTML = STAGES.map((s) =>
+      `<div class="stg ${s}" style="background:${STAGE_BG[s]}"><b>${cur.filter((o) => statusOf(o) === s).length}</b><span>${s}</span></div>`
+    ).join("");
+  }
+
+  function renderPay(cur) {
+    const n = cur.length;
+    const cod = cur.filter((o) => o.paymentMethod === "COD").length;
+    const upi = cur.filter((o) => o.paymentMethod === "UPI").length;
+    const pc = n ? Math.round((cod / n) * 100) : 0;
+    const pu = n ? 100 - pc : 0;
+    $("payStack").innerHTML = n ? `<i style="width:${pc}%;background:#F59E0B"></i><i style="width:${pu}%;background:#3B82F6"></i>` : "";
+    $("payLegend").innerHTML = `
+      <div><span style="color:#F59E0B">●</span> Cash on Delivery<b>${cod} <small>(${pc}%)</small></b></div>
+      <div><span style="color:#3B82F6">●</span> UPI<b>${upi} <small>(${pu}%)</small></b></div>`;
+  }
+
+  function renderTop(cur) {
+    const map = new Map();
+    cur.forEach((o) => (o.items || []).forEach((i) => {
+      const e = map.get(i.nameEn) || { name: i.nameEn, qty: 0, rev: 0 };
+      e.qty += Number(i.qty || 0);
+      e.rev += Number(i.lineTotal || 0);
+      map.set(i.nameEn, e);
+    }));
+    const top = [...map.values()].sort((a, b) => b.rev - a.rev).slice(0, 5);
+    $("top").innerHTML = top.length
+      ? top.map((t, i) => `
+          <div class="row">
+            <div class="rank">${i + 1}</div>
+            <div class="grow"><b>${esc(t.name)}</b><span>${t.qty} sold</span></div>
+            <div style="font-weight:700">${rupees(t.rev)}</div>
+          </div>`).join("")
+      : `<div class="empty">No sales in this range yet.</div>`;
+  }
+
+  function renderRecent() {
+    const list = orders.slice(0, 5);
+    $("recent").innerHTML = list.length
+      ? list.map((o) => `
+          <div class="row">
+            <div class="grow"><b>${esc(o.customerName)}</b><span>#${esc(o.id.slice(0, 6).toUpperCase())} · ${rupees(o.total)}</span></div>
+            <span class="pill ${esc(statusOf(o))}">${esc(statusOf(o))}</span>
+          </div>`).join("")
+      : `<div class="empty">No orders yet.</div>`;
+  }
+
+  function render() {
+    const w = windowFor(range);
+    const cur = orders.filter((o) => inRange(o, w.start, w.end));
+    const prev = w.prevStart != null ? orders.filter((o) => inRange(o, w.prevStart, w.prevEnd)) : null;
+    renderKpis(cur, prev);
+    renderChart();
+    renderStages(cur);
+    renderPay(cur);
+    renderTop(cur);
+    renderRecent();
+  }
+
+  function updateHeader() {
+    const h = new Date().getHours();
+    $("greeting").textContent = (h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening") + ", Owner";
+    $("dateLine").textContent = new Date().toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long" });
+  }
+
+  $("range").addEventListener("click", (e) => {
+    const b = e.target.closest("button[data-r]");
+    if (!b) return;
+    range = b.dataset.r;
+    document.querySelectorAll("#range button").forEach((x) => x.classList.toggle("on", x === b));
+    render();
+  });
+
+  $("exportBtn").addEventListener("click", () => {
+    const w = windowFor(range);
+    const list = orders.filter((o) => inRange(o, w.start, w.end));
+    if (!list.length) { alert("No orders in this range to export."); return; }
+    const q = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+    const cols = ["Order", "Date", "Customer", "Phone", "Address", "Pincode", "Delivery area", "Items", "Subtotal", "Delivery", "Total", "Payment", "Status"];
+    const rows = list.map((o) => [
+      "#" + o.id.slice(0, 6).toUpperCase(), whenOf(o).toLocaleString("en-IN"), o.customerName, o.phone,
+      o.address, o.pincode, o.deliveryZone, (o.items || []).map((i) => `${i.qty} x ${i.nameEn}`).join("; "),
+      o.subtotal, o.deliveryFee, o.total, o.paymentMethod, statusOf(o)
+    ].map(q).join(","));
+    const csv = "\uFEFF" + [cols.map(q).join(","), ...rows].join("\r\n");
+    const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `freshbite-orders-${range}-${new Date().toISOString().slice(0, 10)}.csv`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  });
+
+  function startListening() {
+    if (listening) return;
+    listening = true;
+    onSnapshot(
+      query(collection(db, "orders"), orderBy("createdAt", "desc")),
+      (snap) => {
+        orders = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        $("error").hidden = true;
+        $("liveText").textContent = "Live · " + new Date().toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" });
+        render();
+      },
+      (err) => {
+        $("error").hidden = false;
+        $("error").textContent = "Could not load orders: " + err.message;
+      }
+    );
+  }
+
+  protectAdminPage(() => {
+    $("loading").hidden = true;
+    $("app").hidden = false;
+    updateHeader();
+    setInterval(updateHeader, 60000);
+    startListening();
+  });
+  $("logoutBtn").addEventListener("click", logout);
+</script>
+</body>
+</html>

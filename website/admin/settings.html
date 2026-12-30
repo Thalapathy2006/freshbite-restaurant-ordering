@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>FreshBite Admin – Settings</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root { --green:#14532D; --green-2:#0F3D22; --green-3:#1F7A43; --orange:#F26B1D; --ink:#0F172A; --muted:#64748B; --line:#E7EAE7; --bg:#F5F7F5; --shadow:0 1px 2px rgba(15,23,42,.04), 0 8px 24px rgba(15,23,42,.06); }
+  * { box-sizing:border-box; }
+  [hidden] { display:none !important; }
+  body { margin:0; font-family:Inter, system-ui, sans-serif; background:var(--bg); color:var(--ink); min-height:100vh; }
+  button, a { font-family:inherit; }
+  .hero { background:radial-gradient(circle at 92% 0%, rgba(242,107,29,.38), transparent 45%), linear-gradient(135deg, var(--green-2), var(--green) 60%, var(--green-3)); color:#fff; padding:20px 18px 64px; }
+  .hero-top { display:flex; justify-content:space-between; align-items:center; gap:12px; max-width:800px; margin:0 auto; }
+  .hero h1 { margin:0; font-size:22px; font-weight:800; }
+  .hero p { margin:4px 0 0; color:#D1FAE5; font-size:14px; }
+  #logoutBtn { background:#fff; color:var(--green); border:0; padding:8px 14px; border-radius:10px; font-weight:700; font-size:13px; cursor:pointer; }
+  .wrap { max-width:800px; margin:-44px auto 0; padding:0 14px 40px; position:relative; }
+  nav.tabs { display:flex; gap:6px; overflow-x:auto; background:#fff; border-radius:16px; padding:6px; box-shadow:var(--shadow); margin-bottom:16px; }
+  nav.tabs a { white-space:nowrap; padding:9px 16px; border-radius:11px; color:var(--muted); text-decoration:none; font-weight:600; font-size:14px; }
+  nav.tabs a.on { background:var(--green); color:#fff; }
+  .card { background:#fff; border-radius:18px; padding:18px; box-shadow:var(--shadow); margin-bottom:14px; }
+  .card h2 { margin:0 0 4px; font-size:16px; font-weight:800; }
+  .card .sub { margin:0 0 14px; color:var(--muted); font-size:13px; line-height:1.4; }
+  .grid { display:grid; grid-template-columns:1fr; gap:12px; }
+  @media (min-width:640px) { .grid { grid-template-columns:1fr 1fr; } .full { grid-column:1 / -1; } }
+  label { display:block; font-size:13px; font-weight:700; margin-bottom:5px; color:var(--ink); }
+  .hint { font-weight:500; color:var(--muted); font-size:12px; }
+  select { width:100%; font-size:16px; font-family:inherit; padding:11px 12px; border:1px solid #D6DBD7; border-radius:10px; background:#fff; }
+  input, textarea { width:100%; font-size:16px; font-family:inherit; padding:11px 12px; border:1px solid #D6DBD7; border-radius:10px; background:#fff; }
+  input:focus, textarea:focus { outline:2px solid #BBF7D0; border-color:var(--green-3); }
+  textarea { min-height:80px; resize:vertical; }
+  .prefix { display:flex; align-items:center; border:1px solid #D6DBD7; border-radius:10px; overflow:hidden; background:#fff; }
+  .prefix span { background:#F1F5F2; padding:11px 12px; font-weight:700; color:var(--muted); border-right:1px solid #D6DBD7; }
+  .prefix input { border:0; border-radius:0; }
+  .btn { border:0; border-radius:11px; padding:12px 18px; font-weight:800; font-size:15px; cursor:pointer; background:var(--orange); color:#fff; margin-top:6px; }
+  .btn:disabled { opacity:.6; cursor:not-allowed; }
+  .msg { font-size:14px; font-weight:600; margin:12px 0 0; padding:10px 12px; border-radius:10px; }
+  .msg.ok { background:#DCFCE7; color:#166534; }
+  .msg.bad { background:#FEE2E2; color:#991B1B; }
+  .loading { text-align:center; color:var(--muted); padding:40px; }
+</style>
+</head>
+<body>
+<div id="loading" class="loading">Checking your login...</div>
+
+<div id="app" hidden>
+  <section class="hero">
+    <div class="hero-top">
+      <div>
+        <h1>Settings</h1>
+        <p>Changes appear on the website straight away.</p>
+      </div>
+      <button id="logoutBtn">Log out</button>
+    </div>
+  </section>
+
+  <div class="wrap">
+    <nav class="tabs">
+      <a href="./dashboard.html">Dashboard</a>
+      <a href="./orders.html">Orders</a>
+      <a href="./food-items.html">Food items</a>
+      <a class="on" href="./settings.html">Settings</a>
+    </nav>
+
+    <section class="card">
+      <h2>Restaurant contact</h2>
+      <p class="sub">Shown on the Contact page for customers.</p>
+      <div class="grid">
+        <div>
+          <label for="phone">Restaurant phone <span class="hint">(10 digits)</span></label>
+          <div class="prefix"><span>+91</span><input id="phone" inputmode="numeric" maxlength="10" placeholder="9876543210"></div>
+        </div>
+        <div>
+          <label for="wa">WhatsApp number <span class="hint">(orders are sent here)</span></label>
+          <div class="prefix"><span>+91</span><input id="wa" inputmode="numeric" maxlength="10" placeholder="9876543210"></div>
+        </div>
+        <div class="full">
+          <label for="address">Restaurant address</label>
+          <textarea id="address" placeholder="Shop no, street, area, Erode, Tamil Nadu"></textarea>
+        </div>
+        <div class="full">
+          <label for="maps">Google Maps link <span class="hint">(optional, starts with https://)</span></label>
+          <input id="maps" type="url" placeholder="https://maps.google.com/...">
+        </div>
+      </div>
+    </section>
+
+        <section class="card">
+      <h2>Home page photo</h2>
+      <p class="sub">The large food photo on the home page. Paste a web address that starts with https://, for example from Imgur. Leave it empty to show the default picture.</p>
+      <div class="grid">
+        <div class="full">
+          <label for="hero">Photo web address</label>
+          <input id="hero" type="url" placeholder="https://...">
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Fonts</h2>
+      <p class="sub">Choose the font for each part of the website. Changes appear on the website after you save.</p>
+      <div class="grid">
+        <div>
+          <label for="fHero">Hero and logo font</label>
+          <select id="fHero"></select>
+        </div>
+        <div>
+          <label for="fHead">Section heading font</label>
+          <select id="fHead"></select>
+        </div>
+        <div class="full">
+          <label for="fBody">Body text font</label>
+          <select id="fBody"></select>
+        </div>
+      </div>
+    </section>
+
+<section class="card">
+      <h2>Payments</h2>
+      <p class="sub">Customers pay this UPI ID when they choose UPI. Use the ID from your bank app.</p>
+      <div class="grid">
+        <div class="full">
+          <label for="upi">UPI ID</label>
+          <input id="upi" placeholder="yourname@bank" autocapitalize="off">
+        </div>
+      </div>
+      <button class="btn" id="save">Save settings</button>
+      <div class="msg" id="saveMsg" hidden></div>
+    </section>
+
+    <section class="card">
+      <h2>Change password</h2>
+      <p class="sub">Use at least 8 characters. Keep it private.</p>
+      <div class="grid">
+        <div>
+          <label for="pw1">New password</label>
+          <input id="pw1" type="password" autocomplete="new-password">
+        </div>
+        <div>
+          <label for="pw2">Repeat new password</label>
+          <input id="pw2" type="password" autocomplete="new-password">
+        </div>
+      </div>
+      <button class="btn" id="pwBtn">Change password</button>
+      <div class="msg" id="pwMsg" hidden></div>
+    </section>
+  </div>
+</div>
+
+<script type="module">
+  import { protectAdminPage, logout } from "../src/auth.js";
+  import { db, auth } from "../src/firebase-config.js";
+  import { doc, getDoc, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+  import { updatePassword } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+  import { FONTS, DEFAULT_FONTS, applyFonts } from "../src/theme.js";
+
+  const $ = (id) => document.getElementById(id);
+  const ref = doc(db, "settings", "main");
+
+  const fontBoxes = { fHero: "hero", fHead: "heading", fBody: "body" };
+  Object.keys(fontBoxes).forEach((id) => {
+    $(id).innerHTML = FONTS.map((f) => `<option value="${f.name}">${f.name}</option>`).join("");
+    $(id).addEventListener("change", () => applyFonts(currentFonts()));
+  });
+  function currentFonts() {
+    return { hero: $("fHero").value, heading: $("fHead").value, body: $("fBody").value };
+  }
+
+  function show(el, text, ok) {
+    el.textContent = text;
+    el.className = "msg " + (ok ? "ok" : "bad");
+    el.hidden = false;
+  }
+
+  async function load() {
+    try {
+      const s = await getDoc(ref);
+      const saved = s.exists() ? (s.data().fonts || {}) : {};
+      const f = { ...DEFAULT_FONTS, ...saved };
+      $("fHero").value = f.hero;
+      $("fHead").value = f.heading;
+      $("fBody").value = f.body;
+      applyFonts(f);
+      if (s.exists()) {
+        const d = s.data();
+        $("phone").value = (d.phone || "").replace(/^91/, "");
+        $("wa").value = (d.whatsapp || "").replace(/^91/, "");
+        $("upi").value = d.upiId || "";
+        $("address").value = d.address || "";
+        $("maps").value = d.mapsLink || "";
+        $("hero").value = d.heroPhotoUrl || "";
+      }
+    } catch (e) {
+      show($("saveMsg"), "Could not load settings: " + e.message, false);
+    }
+  }
+
+  $("save").addEventListener("click", async () => {
+    const msg = $("saveMsg");
+    const phone = $("phone").value.trim();
+    const wa = $("wa").value.trim();
+    const upi = $("upi").value.trim();
+    const address = $("address").value.trim();
+    const maps = $("maps").value.trim();
+    const hero = $("hero").value.trim();
+
+    if (!/^[6-9]\d{9}$/.test(phone)) return show(msg, "Enter a valid 10-digit restaurant phone number.", false);
+    if (!/^[6-9]\d{9}$/.test(wa)) return show(msg, "Enter a valid 10-digit WhatsApp number.", false);
+    if (!/^[\w.\-]{2,}@[A-Za-z]{2,}$/.test(upi)) return show(msg, "Enter a valid UPI ID, for example name@bank.", false);
+    if (address.length < 10) return show(msg, "Enter the full restaurant address.", false);
+    if (maps && !maps.startsWith("https://")) return show(msg, "The Maps link must start with https://", false);
+    if (hero && !hero.startsWith("https://")) return show(msg, "The photo address must start with https://", false);
+
+    $("save").disabled = true;
+    try {
+      await setDoc(ref, {
+        phone: "91" + phone,
+        whatsapp: "91" + wa,
+        upiId: upi,
+        address,
+        mapsLink: maps,
+        heroPhotoUrl: hero,
+        fonts: currentFonts(),
+        updatedAt: serverTimestamp()
+      }, { merge: true });
+      show(msg, "Settings saved. The website now uses these details.", true);
+    } catch (e) {
+      show(msg, "Could not save: " + e.message, false);
+    }
+    $("save").disabled = false;
+  });
+
+  $("pwBtn").addEventListener("click", async () => {
+    const msg = $("pwMsg");
+    const p1 = $("pw1").value;
+    const p2 = $("pw2").value;
+    if (p1.length < 8) return show(msg, "The password must be at least 8 characters.", false);
+    if (p1 !== p2) return show(msg, "The two passwords do not match.", false);
+    try {
+      await updatePassword(auth.currentUser, p1);
+      $("pw1").value = "";
+      $("pw2").value = "";
+      show(msg, "Password changed.", true);
+    } catch (e) {
+      const text = e.code === "auth/requires-recent-login"
+        ? "For security, log out, log in again, then change your password."
+        : "Could not change password: " + e.message;
+      show(msg, text, false);
+    }
+  });
+
+  protectAdminPage(() => {
+    $("loading").hidden = true;
+    $("app").hidden = false;
+    load();
+  });
+  $("logoutBtn").addEventListener("click", logout);
+</script>
+</body>
+</html>

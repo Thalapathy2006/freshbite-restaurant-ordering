@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>FreshBite Admin – Food items</title>
+<style>
+  :root { --orange:#F26B1D; --green:#14532D; --text:#1F2937; --muted:#6B7280; --line:#E7E5E0; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: system-ui, sans-serif; background:#F5F5F4; color:var(--text); min-height:100vh; }
+  #loading { padding:40px; text-align:center; color:var(--muted); }
+  header { background:var(--green); color:#fff; display:flex; justify-content:space-between; align-items:center; padding:14px 16px; }
+  header h1 { font-size:18px; margin:0; }
+  #logoutBtn { background:#fff; color:var(--green); border:0; padding:8px 14px; border-radius:8px; font-weight:600; cursor:pointer; }
+  nav { display:flex; gap:8px; overflow-x:auto; padding:12px 16px; background:#fff; border-bottom:1px solid var(--line); }
+  nav a { white-space:nowrap; padding:8px 14px; border-radius:8px; color:var(--green); text-decoration:none; font-weight:600; font-size:14px; background:#F0FDF4; }
+  nav a.active { background:var(--orange); color:#fff; }
+  main { padding:16px; max-width:900px; margin:0 auto; }
+  .toolbar { display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:14px; }
+  .toolbar h2 { margin:0; font-size:20px; }
+  button { font-family:inherit; cursor:pointer; border-radius:8px; font-size:15px; }
+  button.primary { background:var(--orange); color:#fff; border:0; padding:12px 16px; font-weight:600; }
+  button.ghost { background:#fff; color:var(--text); border:1px solid #D6D3CE; padding:12px 16px; }
+  button.small { background:#F0FDF4; color:var(--green); border:1px solid #BBF7D0; padding:7px 10px; font-size:14px; font-weight:600; }
+  button.danger { background:#FEF2F2; color:#B91C1C; border:1px solid #FECACA; }
+  button:disabled { opacity:.6; }
+  .panel { background:#fff; border:1px solid var(--line); border-radius:12px; padding:18px; margin-bottom:18px; }
+  .panel h3 { margin:0 0 14px; font-size:17px; }
+  .grid { display:grid; grid-template-columns:1fr; gap:12px; }
+  @media (min-width:700px) { .grid { grid-template-columns:1fr 1fr; } }
+  label { display:block; font-size:14px; font-weight:600; margin-bottom:5px; }
+  input, select, textarea { width:100%; font-size:16px; font-family:inherit; padding:10px; border:1px solid #D6D3CE; border-radius:8px; background:#fff; }
+  textarea { min-height:70px; resize:vertical; }
+  .check { display:flex; align-items:center; gap:8px; margin-top:14px; font-size:15px; font-weight:600; }
+  .check input { width:auto; }
+  .actions { display:flex; gap:10px; margin-top:16px; flex-wrap:wrap; }
+  .msg { color:#B91C1C; font-size:14px; min-height:18px; margin:10px 0 0; }
+  .item { display:flex; gap:12px; background:#fff; border:1px solid var(--line); border-radius:12px; padding:12px; margin-bottom:12px; }
+  .item.off { opacity:.7; }
+  .thumb { width:84px; height:84px; flex:0 0 84px; border-radius:10px; background:#FFF1E8; color:#9A3412; font-size:12px; display:flex; align-items:center; justify-content:center; overflow:hidden; text-align:center; }
+  .thumb img { width:100%; height:100%; object-fit:cover; }
+  .info { flex:1; min-width:0; }
+  .name { font-weight:700; font-size:16px; }
+  .ta { font-weight:500; color:var(--muted); font-size:15px; margin-left:6px; }
+  .meta { color:var(--muted); font-size:14px; margin-top:3px; }
+  .badge { display:inline-block; font-size:12px; font-weight:700; padding:3px 8px; border-radius:6px; margin-top:6px; }
+  .badge.yes { background:#DCFCE7; color:#166534; }
+  .badge.no { background:#F3F4F6; color:#4B5563; }
+  .row { display:flex; gap:6px; flex-wrap:wrap; margin-top:8px; }
+  #empty { text-align:center; color:var(--muted); padding:30px 10px; }
+</style>
+</head>
+<body>
+<div id="loading">Checking your login...</div>
+
+<div id="app" hidden>
+  <header>
+    <h1>FreshBite Admin</h1>
+    <button id="logoutBtn">Log out</button>
+  </header>
+  <nav>
+    <a href="./dashboard.html">Dashboard</a>
+    <a class="active" href="./food-items.html">Food items</a>
+    <a href="./orders.html">Orders</a>
+    <a href="./settings.html">Settings</a>
+  </nav>
+
+  <main>
+    <div class="toolbar">
+      <h2>Food items</h2>
+      <button class="primary" id="newBtn">+ Add dish</button>
+    </div>
+
+    <section class="panel" id="formPanel" hidden>
+      <h3 id="formTitle">Add new dish</h3>
+      <div class="grid">
+        <div><label for="nameEn">Name (English) *</label><input id="nameEn" placeholder="e.g. Masala Dosa"></div>
+        <div><label for="nameTa">Name (Tamil)</label><input id="nameTa" placeholder="e.g. மசாலா தோசை"></div>
+        <div>
+          <label for="category">Category *</label>
+          <select id="category">
+            <option>Breakfast</option>
+            <option>Lunch</option>
+            <option>Dinner</option>
+            <option>Beverages</option>
+          </select>
+        </div>
+        <div><label for="price">Price (₹) *</label><input id="price" type="number" min="1" step="1" inputmode="numeric" placeholder="e.g. 70"></div>
+        <div><label for="descEn">Description (English)</label><textarea id="descEn"></textarea></div>
+        <div><label for="descTa">Description (Tamil)</label><textarea id="descTa"></textarea></div>
+        <div><label for="photoUrl">Photo web address (optional)</label><input id="photoUrl" type="url" placeholder="https://..."></div>
+        <div><label for="order">Display order (1 = first)</label><input id="order" type="number" min="1" step="1" value="99" inputmode="numeric"></div>
+      </div>
+      <label class="check"><input type="checkbox" id="available" checked> Available for ordering</label>
+      <label class="check"><input type="checkbox" id="popular"> Show as popular on the home page</label>
+      <div class="actions">
+        <button class="primary" id="saveBtn">Save dish</button>
+        <button class="ghost" id="cancelBtn">Cancel</button>
+      </div>
+      <p class="msg" id="formMsg"></p>
+    </section>
+
+    <section id="list"></section>
+    <p id="empty" hidden>No dishes yet. Tap "+ Add dish" to start.</p>
+  </main>
+</div>
+
+<script type="module">
+  import { protectAdminPage, logout } from "../src/auth.js";
+  import { db } from "../src/firebase-config.js";
+  import {
+    collection, addDoc, updateDoc, deleteDoc, doc, onSnapshot, query, orderBy, serverTimestamp
+  } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+  const CATS = { Breakfast: "காலை உணவு", Lunch: "மதிய உணவு", Dinner: "இரவு உணவு", Beverages: "பானங்கள்" };
+  const $ = (id) => document.getElementById(id);
+  const itemsById = new Map();
+  let editingId = null;
+
+  // Prevent names or descriptions from being read as code
+  function esc(s) {
+    return String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  }
+
+  function clearForm() {
+    editingId = null;
+    $("formTitle").textContent = "Add new dish";
+    ["nameEn", "nameTa", "price", "descEn", "descTa", "photoUrl"].forEach((id) => ($(id).value = ""));
+    $("category").value = "Breakfast";
+    $("order").value = "99";
+    $("available").checked = true;
+    $("popular").checked = false;
+    $("formMsg").textContent = "";
+  }
+
+  function openForm() {
+    $("formPanel").hidden = false;
+    $("formPanel").scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  function closeForm() {
+    $("formPanel").hidden = true;
+    clearForm();
+  }
+
+  function fillForm(item) {
+    editingId = item.id;
+    $("formTitle").textContent = "Edit dish";
+    $("nameEn").value = item.nameEn || "";
+    $("nameTa").value = item.nameTa || "";
+    $("category").value = item.category || "Breakfast";
+    $("price").value = item.price ?? "";
+    $("descEn").value = item.descriptionEn || "";
+    $("descTa").value = item.descriptionTa || "";
+    $("photoUrl").value = item.photoUrl || "";
+    $("order").value = item.displayOrder ?? 99;
+    $("available").checked = item.available !== false;
+    $("popular").checked = item.popular === true;
+    $("formMsg").textContent = "";
+    openForm();
+  }
+
+  $("newBtn").onclick = () => { clearForm(); openForm(); };
+  $("cancelBtn").onclick = closeForm;
+
+  $("saveBtn").onclick = async () => {
+    const msg = $("formMsg");
+    const data = {
+      nameEn: $("nameEn").value.trim(),
+      nameTa: $("nameTa").value.trim(),
+      category: $("category").value,
+      categoryTa: CATS[$("category").value],
+      price: Number($("price").value),
+      descriptionEn: $("descEn").value.trim(),
+      descriptionTa: $("descTa").value.trim(),
+      photoUrl: $("photoUrl").value.trim(),
+      available: $("available").checked,
+      popular: $("popular").checked,
+      displayOrder: Number($("order").value) || 99
+    };
+
+    if (!data.nameEn) { msg.textContent = "Please enter the English name."; return; }
+    if (!(data.price > 0)) { msg.textContent = "Please enter a price greater than 0."; return; }
+    if (data.photoUrl && !data.photoUrl.startsWith("https://")) {
+      msg.textContent = "The photo address must start with https://";
+      return;
+    }
+
+    $("saveBtn").disabled = true;
+    msg.textContent = "Saving...";
+    try {
+      if (editingId) {
+        await updateDoc(doc(db, "foodItems", editingId), data);
+      } else {
+        await addDoc(collection(db, "foodItems"), { ...data, createdAt: serverTimestamp() });
+      }
+      closeForm();
+    } catch (err) {
+      msg.textContent = "Could not save: " + err.message;
+    }
+    $("saveBtn").disabled = false;
+  };
+
+  // Live list: updates instantly when anything changes
+  onSnapshot(query(collection(db, "foodItems"), orderBy("displayOrder")), (snap) => {
+    itemsById.clear();
+    snap.docs.forEach((d) => itemsById.set(d.id, { id: d.id, ...d.data() }));
+    const items = [...itemsById.values()];
+    $("empty").hidden = items.length > 0;
+
+    $("list").innerHTML = items.map((item) => `
+      <div class="item ${item.available ? "" : "off"}">
+        <div class="thumb">${item.photoUrl ? `<img src="${esc(item.photoUrl)}" alt="">` : "No photo"}</div>
+        <div class="info">
+          <div class="name">${esc(item.nameEn)}${item.nameTa ? `<span class="ta">${esc(item.nameTa)}</span>` : ""}</div>
+          <div class="meta">${esc(item.category)} · ₹${esc(item.price)} · order #${esc(item.displayOrder)}</div>
+          <span class="badge ${item.available ? "yes" : "no"}">${item.available ? "Available" : "Unavailable"}</span>
+          <div class="row">
+            <button class="small" data-act="toggle" data-id="${esc(item.id)}">${item.available ? "Mark unavailable" : "Mark available"}</button>
+            <button class="small" data-act="edit" data-id="${esc(item.id)}">Edit</button>
+            <button class="small danger" data-act="delete" data-id="${esc(item.id)}">Delete</button>
+          </div>
+        </div>
+      </div>`).join("");
+  });
+
+  $("list").addEventListener("click", async (e) => {
+    const btn = e.target.closest("button[data-act]");
+    if (!btn) return;
+    const item = itemsById.get(btn.dataset.id);
+    if (!item) return;
+    try {
+      if (btn.dataset.act === "toggle") {
+        await updateDoc(doc(db, "foodItems", item.id), { available: !item.available });
+      } else if (btn.dataset.act === "edit") {
+        fillForm(item);
+      } else if (btn.dataset.act === "delete") {
+        if (confirm(`Delete "${item.nameEn}"? This cannot be undone.`)) {
+          await deleteDoc(doc(db, "foodItems", item.id));
+        }
+      }
+    } catch (err) {
+      alert("Something went wrong: " + err.message);
+    }
+  });
+
+  protectAdminPage(() => {
+    $("loading").hidden = true;
+    $("app").hidden = false;
+  });
+  $("logoutBtn").addEventListener("click", logout);
+</script>
+</body>
+</html>
